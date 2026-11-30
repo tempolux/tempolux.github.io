@@ -3,19 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tempolux · Relojes</title>
+<title>Tempo Lux · Relojes</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="theme-color" content="#050506">
+<meta name="description" content="Tempo Lux: relojes Curren, Q&amp;Q, Casio y más. Envío incluido a toda Colombia y pago contraentrega.">
+<meta property="og:title" content="Tempo Lux · Relojes">
+<meta property="og:description" content="Relojes con envío incluido a toda Colombia y pago contraentrega. Pide por WhatsApp.">
+<meta property="og:image" content="https://xppbcwd6kf-svg.github.io/catalogo-relojes/img/og.jpg">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: vitrina de relojería de barrio, segura y directa, lista para vender.
+/* VOICE: relojería con aire de lujo accesible, directa y lista para vender.
    IDEA: la página se comporta como una vitrina de relojes con su caja registradora (carrito).
-   PICTURE: un reloj grande en el inicio cuyas manecillas marcan la hora real.
-   COLOUR and TYPE: grafito + acero + naranja de esfera deportiva; Barlow Condensed (numerales de esfera) + Barlow.
+   PICTURE: el logo Tempo Lux grande sobre negro en el inicio.
+   COLOUR and TYPE: negro del logo + dorado + plateado; Cinzel (como el logo) + Barlow.
    LAYOUT: héroe con reloj, barra de filtros, rejilla de productos, carrito lateral que pasa a hoja inferior en celular. */
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f3f0,#141618);--card:light-dark(#ffffff,#1d2023);--ink:light-dark(#16181b,#eef0f2);
 --mute:light-dark(#5d636a,#9aa2ab);--line:light-dark(#dcdcd6,#2c3135);--steel:light-dark(#c9ced4,#3a4046);
---acc:#ff5a1f;--accInk:#fff;--hero:light-dark(#1b1e21,#0e1012);--wa:#1faa59}
+--acc:#d4a537;--accInk:#141006;--gold:linear-gradient(180deg,#f3d27a,#d4a537 55%,#a87a1f);--silver:linear-gradient(180deg,#ffffff,#c9ced4 55%,#8a939b);--hero:#050506;--wa:#1faa59}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -29,9 +37,10 @@ button{cursor:pointer}
 /* barra superior */
 .top{position:sticky;top:0;z-index:20;background:var(--hero);color:#eef0f2;padding:10px max(5vw,16px)}
 .top .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
-.brand{font-family:"Barlow Condensed";font-weight:700;font-size:24px;letter-spacing:.5px}
+.brand{display:flex;align-items:center;gap:8px;font-family:Cinzel,serif;font-weight:700;font-size:22px;color:#e9ecef;text-decoration:none}
+.brand img{width:44px;height:38px}
 .brand b{color:var(--acc)}
-.cartBtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--acc);color:var(--accInk);font-weight:600}
+.cartBtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--gold);color:var(--accInk);font-weight:600}
 .cartBtn .n{background:#fff;color:#16181b;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;padding:0 6px}
 
 /* héroe */
@@ -41,9 +50,10 @@ button{cursor:pointer}
 .hero p{color:#b9c0c7;max-width:44ch;font-size:17px}
 .perks{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px;padding:0;list-style:none}
 .perks li{border:1px solid #3a4046;border-radius:999px;padding:6px 14px;font-size:14px;color:#dfe3e7}
-.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--gold);color:var(--accInk);font-weight:600;text-decoration:none}
 .heroPic{aspect-ratio:1;max-height:420px;width:100%;justify-self:center}
-.heroPic svg{width:100%;height:100%}
+.heroPic img{width:100%;height:100%;object-fit:contain;display:block;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 58%,transparent 72%);mask-image:radial-gradient(circle at 50% 50%,#000 58%,transparent 72%)}
+.hero h1{font-family:Cinzel,serif;font-weight:700;letter-spacing:.5px}
 .hand{transform-origin:200px 200px}
 
 /* filtros */
@@ -61,7 +71,7 @@ select{min-height:44px;border:1px solid var(--line);background:var(--card);color
 .pic{aspect-ratio:1;background:radial-gradient(circle at 50% 40%,light-dark(#ffffff,#2a2f33),light-dark(#e6e7e2,#16191b));position:relative}
 .pic svg{width:100%;height:100%}
 .pic img,.mini img{width:100%;height:100%;object-fit:cover;display:block}
-.tag{position:absolute;top:10px;left:10px;background:var(--acc);color:#fff;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px}
+.tag{position:absolute;top:10px;left:10px;background:var(--acc);color:var(--accInk);font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px}
 .info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .info h3{font-size:22px}
 .info .br{color:var(--mute);font-size:14px}
@@ -123,14 +133,14 @@ footer b{color:#eef0f2}
 .thumbs button{flex:none;width:64px;height:64px;padding:0;border-radius:10px;border:2px solid transparent;background:#fff;overflow:hidden}
 .thumbs button[aria-current=true]{border-color:var(--acc)}
 .thumbs img{width:100%;height:100%;object-fit:cover}
-.pdInfo h2{font-size:clamp(30px,4vw,44px);margin:6px 0 10px}
+.pdInfo h2{font-family:Cinzel,serif;font-size:clamp(26px,3.6vw,38px);margin:6px 0 10px}
 .pdPrice{font-family:"Barlow Condensed";font-weight:700;font-size:40px}
 .pdPerks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px;padding:0;list-style:none}
 .pdPerks li{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px}
 .pdAct{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .pdAct .qty button{min-width:44px;min-height:44px}
 .big{min-height:52px;padding:0 22px;border-radius:999px;border:0;font-weight:600;font-size:17px;flex:1 1 200px}
-.big.cart{background:var(--acc);color:#fff}
+.big.cart{background:var(--gold);color:var(--accInk)}
 .big.wa{background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .cl{margin:4px 0 8px;font-size:15px}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -153,13 +163,13 @@ footer b{color:#eef0f2}
 <body>
 
 <header class="top"><div class="wrap">
-  <div class="brand">Tempo<b>lux</b></div>
+  <a class="brand" href="#"><img src="img/mark.webp" alt="" width="44" height="38">TEMPO <b>LUX</b></a>
   <button class="cartBtn" id="openCart" aria-label="Abrir carrito">Carrito <span class="n" id="cartN">0</span></button>
 </div></header>
 
 <section class="hero band"><div class="wrap">
   <div>
-    <h1>Relojes originales, a tu puerta y pagas al recibir</h1>
+    <h1>Relojes con estilo, a tu puerta y pagas al recibir</h1>
     <p>Elige tus relojes, arma tu pedido y envíalo por WhatsApp en un toque. Te confirmamos de inmediato.</p>
     <ul class="perks">
       <li>Envío incluido a toda Colombia</li>
@@ -168,28 +178,7 @@ footer b{color:#eef0f2}
     </ul>
     <a class="cta" href="#catalogo">Ver catálogo</a>
   </div>
-  <div class="heroPic" aria-hidden="true">
-    <svg viewBox="0 0 400 400">
-      <defs>
-        <linearGradient id="hc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset=".5" stop-color="#8a939b"/><stop offset="1" stop-color="#d4d9dd"/></linearGradient>
-        <radialGradient id="hd" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#2a3035"/><stop offset="1" stop-color="#0c0e10"/></radialGradient>
-      </defs>
-      <rect x="150" y="0" width="100" height="80" rx="14" fill="#25292d"/>
-      <rect x="150" y="320" width="100" height="80" rx="14" fill="#25292d"/>
-      <ellipse cx="206" cy="212" rx="150" ry="150" fill="#000" opacity=".35"/>
-      <circle cx="200" cy="200" r="150" fill="url(#hc)"/>
-      <rect x="344" y="186" width="20" height="28" rx="5" fill="#9aa3ab"/>
-      <circle cx="200" cy="200" r="128" fill="url(#hd)"/>
-      <g id="ticks"></g>
-      <text x="200" y="138" text-anchor="middle" fill="#eef0f2" font-family="Barlow Condensed" font-weight="700" font-size="20" letter-spacing="2">TEMPOLUX</text>
-      <text x="200" y="270" text-anchor="middle" fill="#ff5a1f" font-family="Barlow Condensed" font-weight="600" font-size="14">WATER RESIST</text>
-      <line class="hand" id="hh" x1="200" y1="212" x2="200" y2="130" stroke="#eef0f2" stroke-width="9" stroke-linecap="round"/>
-      <line class="hand" id="mh" x1="200" y1="216" x2="200" y2="92" stroke="#eef0f2" stroke-width="6" stroke-linecap="round"/>
-      <line class="hand" id="sh" x1="200" y1="226" x2="200" y2="84" stroke="#ff5a1f" stroke-width="2.5" stroke-linecap="round"/>
-      <circle cx="200" cy="200" r="8" fill="#ff5a1f"/>
-      <path d="M95 120 A128 128 0 0 1 200 72" stroke="#fff" stroke-opacity=".12" stroke-width="14" fill="none" stroke-linecap="round"/>
-    </svg>
-  </div>
+  <div class="heroPic"><img src="img/logo.webp" alt="Logo Tempo Lux" width="720" height="720" fetchpriority="high"></div>
 </div></section>
 
 <main class="band" id="catalogo"><div class="wrap">
@@ -210,7 +199,7 @@ footer b{color:#eef0f2}
 </div></main>
 
 <footer class="band"><div class="wrap">
-  <div><b>Tempolux</b><br>Bogotá, Colombia</div>
+  <div><b>Tempo Lux</b><br>Bogotá, Colombia</div>
   <div><b>Envíos</b><br>Envío incluido en el precio · Pagas al recibir</div>
   <div><b>Pedidos</b><br>WhatsApp <span id="waTxt"></span></div>
 </div></footer>
@@ -245,7 +234,7 @@ footer b{color:#eef0f2}
 {
 /* ===== CONFIGURACIÓN: cambia aquí tu número (con 57 adelante, sin + ni espacios) ===== */
 const WHATSAPP = "573154773803";
-const STORE = "Tempolux";
+const STORE = "Tempo Lux";
 
 /* ===== PRODUCTOS (ejemplo). type: "digital" o "analog". ===== */
 let PRODUCTS = [
@@ -382,13 +371,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")open(false)});
 
 $("#waTxt").textContent="+"+WHATSAPP.replace(/^57/,"57 ");
 
-/* reloj del héroe con la hora real */
-let tk="";for(let i=0;i<60;i++){const a=i*6*Math.PI/180,big=i%5===0,r1=big?108:116;tk+=`<line x1="${200+Math.sin(a)*r1}" y1="${200-Math.cos(a)*r1}" x2="${200+Math.sin(a)*122}" y2="${200-Math.cos(a)*122}" stroke="${big?"#eef0f2":"#5c656d"}" stroke-width="${big?4:1.5}"/>`}
-$("#ticks").innerHTML=tk;
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-function tick(){const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=(d.getHours()%12)+m/60;
-  $("#hh").setAttribute("transform",`rotate(${h*30} 200 200)`);$("#mh").setAttribute("transform",`rotate(${m*6} 200 200)`);$("#sh").setAttribute("transform",`rotate(${s*6} 200 200)`)}
-tick();setInterval(tick,reduce?30000:1000);
+
 
 
 /* ===== ficha de producto ===== */
