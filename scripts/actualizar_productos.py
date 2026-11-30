@@ -67,58 +67,29 @@ def parse(url):
     if not page:
         return None
     m = re.search(r'<meta property="og:title" content="([^"]+)"', page)
-    og_title = html.unescape(m.group(1)).strip() if m else ""
-    norm = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").lower())
-    products = []
-    for block in re.findall(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>', page, re.S):
-        try:
-            data = json.loads(block.strip())
-        except Exception:
-            continue
-        items = data if isinstance(data, list) else data.get("@graph", [data])
-        for d in items:
-            if isinstance(d, dict) and d.get("@type") == "Product":
-                products.append(d)
-    # La página trae también productos relacionados: usar el que coincide con el título.
-    cands = [d for d in products if og_title and norm(d.get("name")) and norm(d.get("name")) in norm(og_title)]
-    main_p = max(cands, key=lambda d: len(norm(d.get("name")))) if cands else None
-    if main_p is None and products and not og_title:
-        main_p = products[0]
-    name = price = img = None
-    stock = True
-    for d in ([main_p] if main_p else []):
-                name = d.get("name") or name
-                im = d.get("image")
-                if isinstance(im, list):
-                    im = im[0] if im else None
-                if isinstance(im, dict):
-                    im = im.get("url")
-                img = im or img
-                offers = d.get("offers") or {}
-                if isinstance(offers, list):
-                    offers = offers[0] if offers else {}
-                p = offers.get("price") or offers.get("lowPrice")
-                if p:
-                    price = float(p)
-                av = str(offers.get("availability", ""))
-                if av and "InStock" not in av:
-                    stock = False
-    if not name:
-        return None  # sin datos fiables del producto principal
-    if not img:
-        m = re.search(r'<meta property="og:image(?::secure_url)?" content="([^"]+)"', page)
-        img = m.group(1) if m else None
-    if price is None:
-        m = re.search(r'<meta property="(?:product:price:amount|tiendanube:price)" content="([\d.,]+)"', page)
-        if m:
-            price = float(m.group(1).replace(",", ""))
-    if not name or not price:
+    if not m:
         return None
-    name = re.sub(r"\s*\*+\s*$", "", html.unescape(name).strip())
+    name = re.sub(r"\s*\*+\s*$", "", html.unescape(html.unescape(m.group(1))).strip())
+    m = re.search(r'<meta property="og:image:secure_url" content="([^"]+)"', page) or \
+        re.search(r'<meta property="og:image" content="([^"]+)"', page)
+    img = m.group(1) if m else ""
+    if img.startswith("//"):
+        img = "https:" + img
+    img = img.replace("http://", "https://")
+    # El primer data-variants de la página es el producto principal.
+    m = re.search(r'data-variants="([^"]+)"', page)
+    if not m:
+        return None
+    try:
+        variants = json.loads(html.unescape(m.group(1)))
+    except Exception:
+        return None
+    avail = [v for v in variants if v.get("available") and v.get("price_number")]
+    if not avail:
+        return None  # sin stock
+    price = min(float(v["price_number"]) for v in avail)
     if any(x in name.lower() for x in EXCLUIR):
         return None
-    if img and img.startswith("//"):
-        img = "https:" + img
     slug = url.rstrip("/").rsplit("/", 1)[-1]
     return {
         "id": slug,
@@ -126,8 +97,8 @@ def parse(url):
         "brand": brand_of(name),
         "gender": gender_of(name),
         "price": int(round(price)) + GANANCIA + ENVIO,
-        "img": img or "",
-        "stock": stock,
+        "img": img,
+        "stock": True,
     }
 
 
