@@ -3,7 +3,7 @@
 Precio de venta = precio del proveedor + GANANCIA + ENVIO.
 Solo se guarda el precio de venta (el costo no queda público).
 """
-import json, re, html, sys, time, urllib.request
+import json, os, re, html, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 BASE = "https://currencolombiaemprende.mitiendanube.com"
@@ -62,6 +62,49 @@ def gender_of(name):
     return ""
 
 
+def gallery(page):
+    out = []
+    for u in re.findall(r'<a href="([^"]+)" data-fancybox="product-gallery"', page):
+        u = html.unescape(u)
+        if u.startswith("//"):
+            u = "https:" + u
+        u = u.replace("http://", "https://")
+        if u not in out:
+            out.append(u)
+    return out[:12]
+
+
+def description(page, pid):
+    i = page.find('data-store="product-description-%s"' % pid)
+    if i < 0:
+        return ""
+    j = page.find('class="user-content', i)
+    if j < 0 or j - i > 3000:
+        return ""
+    j = page.rfind("<div", 0, j)
+    depth, k = 0, j
+    for m in re.finditer(r"<(/?)div\b[^>]*>", page[j:]):
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            k = j + m.end()
+            break
+    raw = page[j:k]
+    raw = re.sub(r"(?i)<br\s*/?>|</p>|</li>|</h\d>", "\n", raw)
+    raw = re.sub(r"(?i)<li[^>]*>", "• ", raw)
+    raw = re.sub(r"<[^>]+>", "", raw)
+    raw = html.unescape(raw).replace("\xa0", " ")
+    lines = []
+    for ln in raw.split("\n"):
+        ln = re.sub(r"[ \t]+", " ", ln).strip()
+        low = ln.lower()
+        # Fuera: precios y datos de contacto del proveedor.
+        if "$" in ln or re.search(r"\d{7,}", ln) or any(w in low for w in ["whatsapp", "currencolombia", "curren colombia", "@", "http", "mayor", "precio"]):
+            continue
+        if ln or (lines and lines[-1]):
+            lines.append(ln)
+    return "\n".join(lines).strip()[:1800]
+
+
 def parse(url):
     page = get(url)
     if not page:
@@ -80,6 +123,8 @@ def parse(url):
     m = re.search(r'data-variants="([^"]+)"', page)
     if not m:
         return None
+    pid = re.search(r'product_id&quot;:(\d+)', m.group(1))
+    pid = pid.group(1) if pid else ""
     try:
         variants = json.loads(html.unescape(m.group(1)))
     except Exception:
@@ -88,6 +133,16 @@ def parse(url):
     if not avail:
         return None  # sin stock
     price = min(float(v["price_number"]) for v in avail)
+    colors, seen_c = [], set()
+    for v in variants:
+        c = (v.get("option0") or "").strip()
+        if not c or c.lower() in seen_c:
+            continue
+        seen_c.add(c.lower())
+        vi = v.get("image_url") or ""
+        if vi.startswith("//"):
+            vi = "https:" + vi
+        colors.append({"c": c[:1].upper() + c[1:], "img": vi.replace("http://", "https://"), "ok": bool(v.get("available"))})
     if any(x in name.lower() for x in EXCLUIR):
         return None
     slug = url.rstrip("/").rsplit("/", 1)[-1]
@@ -99,6 +154,9 @@ def parse(url):
         "price": int(round(price)) + GANANCIA + ENVIO,
         "img": img,
         "stock": True,
+        "_imgs": gallery(page) or ([img] if img else []),
+        "_desc": description(page, pid),
+        "_colors": colors,
     }
 
 
@@ -118,6 +176,21 @@ def main():
     print(f"{len(rows)} productos publicados (con stock, sin réplicas)")
     if len(rows) < 20:
         sys.exit("Muy pocos productos: no se sobrescribe el catálogo")
+    os.makedirs("detalles", exist_ok=True)
+    keep = set()
+    for r in rows:
+        det = {"imgs": r.pop("_imgs"), "desc": r.pop("_desc"), "colors": r.pop("_colors")}
+        r["n"] = len(det["imgs"])
+        r["c"] = sum(1 for c in det["colors"] if c["ok"])
+        fn = os.path.join("detalles", r["id"] + ".json")
+        keep.add(os.path.basename(fn))
+        with open(fn, "w", encoding="utf-8") as f:
+            json.dump(det, f, ensure_ascii=False, separators=(",", ":"))
+    for old in os.listdir("detalles"):
+        if old not in keep:
+            os.remove(os.path.join("detalles", old))
+    for r in rows:
+        r.pop("stock", None)
     with open("products.json", "w", encoding="utf-8") as f:
         json.dump(rows, f, ensure_ascii=False, separators=(",", ":"))
 

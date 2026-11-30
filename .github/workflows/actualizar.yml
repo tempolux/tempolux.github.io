@@ -20,14 +20,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Diagnóstico
-        run: python scripts/debug.py || true
       - name: Leer tienda del proveedor
         run: python scripts/actualizar_productos.py
       - name: Guardar cambios
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add products.json
+          git add products.json detalles
           git diff --cached --quiet || git commit -m "Actualizar productos del proveedor"
           git push
