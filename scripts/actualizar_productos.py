@@ -207,6 +207,36 @@ def parse(url):
     }
 
 
+def paginas_producto(rows):
+    """Una página pequeña por reloj (p/<id>.html) con la foto como vista previa
+    para WhatsApp; abre la ficha del reloj en el catálogo."""
+    os.makedirs("p", exist_ok=True)
+    keep = set()
+    for r in rows:
+        e = lambda t: html.escape(str(t), quote=True)
+        img = re.sub(r"-(1024-1024|480-0)\.", "-640-0.", r["img"] or "")
+        dest = "../#p-" + r["id"]
+        precio = "$" + format(r["price"], ",").replace(",", ".")
+        doc = ('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">'
+               '<meta name="viewport" content="width=device-width,initial-scale=1">'
+               f'<title>{e(r["name"])} · Tempo Lux</title>'
+               f'<meta property="og:title" content="{e(r["name"])} · {e(precio)}">'
+               '<meta property="og:description" content="Tempo Lux · Envío gratis en Bogotá y Soacha">'
+               f'<meta property="og:image" content="{e(img)}">'
+               '<meta property="og:type" content="product">'
+               f'<meta http-equiv="refresh" content="0;url={e(dest)}">'
+               f'<link rel="canonical" href="{e(dest)}"></head><body>'
+               f'<a href="{e(dest)}">{e(r["name"])}</a>'
+               f'<script>location.replace({json.dumps(dest)})</script></body></html>')
+        fn = r["id"] + ".html"
+        keep.add(fn)
+        with open(os.path.join("p", fn), "w", encoding="utf-8") as f:
+            f.write(doc)
+    for old in os.listdir("p"):
+        if old not in keep:
+            os.remove(os.path.join("p", old))
+
+
 def main():
     urls = product_urls()
     print(f"{len(urls)} productos en el sitemap")
@@ -243,6 +273,7 @@ def main():
     for old in os.listdir("detalles"):
         if old not in keep:
             os.remove(os.path.join("detalles", old))
+    paginas_producto(rows)
     for r in rows:
         r.pop("stock", None)
     with open("products.json", "w", encoding="utf-8") as f:
