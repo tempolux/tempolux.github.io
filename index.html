@@ -204,7 +204,7 @@ footer b{color:#eee}
 
 @media(max-width:1180px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:900px){
- .main{grid-template-columns:1fr}.side{display:none}.mobileOnly{display:block}
+ .main{grid-template-columns:1fr}.side{display:none}.mobileOnly{display:block}.fBtn.mobileOnly{display:flex}
  .pdBox{grid-template-columns:1fr;padding:12px;gap:14px;margin:0 0 8px;border-radius:0}
  .descBox{border-radius:0;padding:16px 12px}
 }
@@ -534,7 +534,7 @@ function openProduct(id){
   }).catch(()=>{$("#pdDesc").textContent="Escríbenos por WhatsApp para más detalles de este reloj."});
 }
 function closeProduct(){$("#pd").classList.remove("on");$("#pd").setAttribute("aria-hidden","true");document.body.style.overflow=""}
-function route(){const m=location.hash.match(/^#p-(.+)$/);if(m&&PRODUCTS.length)openProduct(decodeURIComponent(m[1]));else closeProduct()}
+function route(){const m=location.hash.match(/^#p-(.+)$/);let id="";if(m){try{id=decodeURIComponent(m[1])}catch(e){id=m[1]}}if(id&&PRODUCTS.some(p=>p.id===id))openProduct(id);else closeProduct()}
 let inner=false;
 window.addEventListener("hashchange",()=>{inner=true;route()});
 $("#pdBack").addEventListener("click",()=>{if(inner)history.back();else{history.replaceState(null,"",location.pathname);closeProduct()}});
@@ -550,8 +550,8 @@ render();
 fetch("products.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{
   loading=false;
   if(Array.isArray(d))PRODUCTS=d.filter(p=>p&&p.id&&p.name&&Number(p.price)>0).map(p=>({id:String(p.id),name:String(p.name),brand:String(p.brand||"Otras marcas"),gender:String(p.gender||""),price:Number(p.price),img:String(p.img||""),n:Number(p.n)||1,c:Number(p.c)||0}));
-  for(const k in cart)if(!PRODUCTS.some(p=>p.id===pidOf(k)))delete cart[k];
-  save();buildFilters();render();renderCart();route();
+  if(PRODUCTS.length){for(const k in cart)if(!PRODUCTS.some(p=>p.id===pidOf(k)))delete cart[k];save()}
+  buildFilters();render();renderCart();route();
 }).catch(()=>{loading=false;render()});
 }
 </script>

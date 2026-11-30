@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 BASE = "https://currencolombiaemprende.mitiendanube.com"
 GANANCIA = 30000
+COSTO_MINIMO = 5000  # costos menores son errores de carga del proveedor
 ENVIO = 11000
 # Productos que no son relojes.
 NO_RELOJ = ["audifono", "audífono", "airpods", "power bank", "relojera", "maletín", "maletin", "consola", "camara digital", "cámara", "parlante"]
@@ -177,6 +178,9 @@ def parse(url):
     if not avail:
         return None  # sin stock
     price = min(float(v["price_number"]) for v in avail)
+    if price < COSTO_MINIMO:
+        print(f"PRECIO_SOSPECHOSO {url} costo={price}")
+        return None  # precio mal cargado en el proveedor; no se publica a pérdida
     colors, seen_c = [], set()
     for v in variants:
         c = (v.get("option0") or "").strip()
