@@ -443,9 +443,9 @@ function openProduct(id){
   fetch("detalles/"+encodeURIComponent(id)+".json").then(r=>r.ok?r.json():null).then(d=>{
     if(!d||location.hash!=="#p-"+id)return;
     if(Array.isArray(d.imgs)&&d.imgs.length){pdImgs=d.imgs.map(String);drawGallery()}
-    if(Array.isArray(d.colors)){colors=d.colors.filter(c=>c&&c.c).map(c=>({c:String(c.c),img:String(c.img||""),ok:!!c.ok}));const ok=colors.filter(c=>c.ok);if(colors.length<2&&ok.length<2){colors=[]}else if(ok.length===1){sel=ok[0].c}drawColors();label()}
+    if(Array.isArray(d.colors)){colors=d.colors.filter(c=>c&&c.c).map(c=>({c:String(c.c),img:String(c.img||""),ok:!!c.ok}));if(new Set(colors.map(c=>c.img)).size<2)colors.forEach(c=>{c.same=c.img;c.img=""});const ok=colors.filter(c=>c.ok);if(colors.length<2&&ok.length<2){colors=[]}else if(ok.length===1){sel=ok[0].c}drawColors();label()}
     const box=$("#pdDesc");box.innerHTML="<h3>Descripción</h3>";
-    const t=document.createElement("div");t.textContent=d.desc?String(d.desc):"Escríbenos por WhatsApp para más detalles de este reloj.";box.appendChild(t);
+    const t=document.createElement("div");t.textContent=d.desc?String(d.desc).replace(/\n{2,}/g,"\n"):"Escríbenos por WhatsApp para más detalles de este reloj.";box.appendChild(t);
   }).catch(()=>{$("#pdDesc").innerHTML="<h3>Descripción</h3>Escríbenos por WhatsApp para más detalles de este reloj."});
 }
 function closeProduct(){$("#pd").classList.remove("on");$("#pd").setAttribute("aria-hidden","true");document.body.style.overflow=""}
