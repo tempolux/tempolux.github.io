@@ -45,6 +45,17 @@ def verificados():
 VERIFICADOS = verificados()
 
 
+def corregidos():
+    try:
+        with open("precios_corregidos.json", encoding="utf-8") as f:
+            return {k: int(v) for k, v in json.load(f).get("costos", {}).items() if int(v) >= COSTO_MINIMO}
+    except Exception:
+        return {}
+
+
+CORREGIDOS = corregidos()
+
+
 def clasificar(name, cost):
     """Devuelve (publicar, motivo) para los filtros de imitación y marca."""
     low = name.lower()
@@ -179,8 +190,13 @@ def parse(url):
         return None  # sin stock
     price = min(float(v["price_number"]) for v in avail)
     if price < COSTO_MINIMO:
-        print(f"PRECIO_SOSPECHOSO {url} costo={price}")
-        return None  # precio mal cargado en el proveedor; no se publica a pérdida
+        slug_ = url.rstrip("/").rsplit("/", 1)[-1]
+        if slug_ in CORREGIDOS:
+            print(f"PRECIO_CORREGIDO {url} proveedor={price} usado={CORREGIDOS[slug_]}")
+            price = float(CORREGIDOS[slug_])
+        else:
+            print(f"PRECIO_SOSPECHOSO {url} costo={price}")
+            return None  # precio mal cargado en el proveedor; no se publica a pérdida
     colors, seen_c = [], set()
     for v in variants:
         c = (v.get("option0") or "").strip()

@@ -1,0 +1,6 @@
+{
+  "nota": "Costo real (COP) de productos que el proveedor tiene mal cargados con un costo menor a $5.000. Solo se usa mientras el proveedor muestre el precio errado; cuando lo corrija, manda el precio del proveedor.",
+  "costos": {
+    "reloj-g-force-automatico-0442-pj5wz": 120000
+  }
+}
