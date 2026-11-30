@@ -199,7 +199,7 @@ footer b{color:#eee}
 .send{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:6px;background:var(--wa);color:#fff;font-weight:600;text-decoration:none;font-size:16px}
 .send[aria-disabled=true]{opacity:.45;pointer-events:none}
 .err{color:#c0392b;font-size:13px;margin:0;min-height:1em}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--blk);color:#fff;padding:12px 18px;border-radius:8px;z-index:90;transition:transform .25s;font-size:15px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px #0005}
+.toast{white-space:nowrap;max-width:calc(100vw - 24px);position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--blk);color:#fff;padding:12px 18px;border-radius:8px;z-index:90;transition:transform .25s;font-size:15px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px #0005}
 .toast.on{transform:translate(-50%,0)}
 .toast button{border:0;background:none;color:var(--acc);font-weight:700}
 
@@ -246,7 +246,7 @@ footer b{color:#eee}
 .waFab{position:fixed;right:16px;bottom:18px;z-index:40;width:58px;height:58px;border-radius:999px;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px #0004;text-decoration:none}
 .waFab svg{width:30px;height:30px}
 body.noFab .waFab{display:none}
-@media(max-width:900px){body.noFab .toast{bottom:84px}}
+@media(max-width:900px){body.noFab .toast{bottom:auto;top:66px;transform:translate(-50%,-160px)}body.noFab .toast.on{transform:translate(-50%,0)}}
 /* barra fija de compra (celular) */
 .stickyBuy{display:none}
 @media(max-width:900px){
