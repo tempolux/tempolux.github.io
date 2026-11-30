@@ -1,0 +1,4 @@
+{
+  "nota": "Ids de productos de marcas de terceros cuya autenticidad fue verificada (factura del distribuidor oficial, número de serie o certificado). Solo aplica a productos clasificados como 'requiere_verificacion'; las imitaciones declaradas (AAA, 1:1, réplica) y los precios incompatibles con una pieza auténtica nunca se publican.",
+  "ids": []
+}

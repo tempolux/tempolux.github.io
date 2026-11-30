@@ -9,10 +9,53 @@ from concurrent.futures import ThreadPoolExecutor
 BASE = "https://currencolombiaemprende.mitiendanube.com"
 GANANCIA = 30000
 ENVIO = 11000
-# Réplicas de marcas de lujo: no se publican.
+# Productos que no son relojes.
+NO_RELOJ = ["audifono", "audífono", "airpods", "power bank", "relojera", "maletín", "maletin", "consola", "camara digital", "cámara", "parlante"]
+# El proveedor declara que es una imitación: nunca se publica.
+IMITACION_DECLARADA = [r"calidad\s*aaa", r"(?<![a-z0-9])aaa(?![a-z0-9])", r"(?<![0-9])1\s*:\s*1(?![0-9])", r"r[eé]plica"]
+# Marcas de terceros: precio mínimo de costo (COP) compatible con una pieza auténtica.
+# Es un umbral conservador, muy por debajo del precio de lista oficial.
+# Por debajo: imitación (no se publica). Por encima: requiere verificación y solo
+# se publica si su id está en verificados.json.
+MARCAS_TERCEROS = {
+    "rolex": 12000000, "patek": 30000000, "audemars": 30000000, "hublot": 10000000,
+    "cartier": 5000000, "omega": 6000000, "bvlgari": 5000000, "chanel": 6000000,
+    "tag heuer": 2500000, "longines": 1800000, "tissot": 600000, "gucci": 1000000,
+    "versace": 700000, "armani": 300000,
+}
+# Lista combinada (la usa también scripts/auditar_catalogo.py).
 EXCLUIR = ["calidad aaa", "aaa", "1:1", "replica", "réplica", "audifono", "audífono", "airpods", "power bank", "relojera", "maletín", "maletin", "consola", "camara digital", "cámara", "parlante", "rolex", "hublot", "cartier", "patek", "audemars", "omega", "tag heuer", "tissot", "longines", "bvlgari", "chanel", "gucci", "versace", "armani"]
 MARCAS = ["Fossil", "Tommy Hilfiger", "Michael Kors", "Invicta", "Diesel", "Guess", "Edifice", "Nautica", "Kardoo", "Mini Focus", "Mark Fairwhale", "Seiko", "Swatch", "Orient", "Reward", "Onola", "Caterpillar", "T5", "Curren", "Q&Q", "Casio", "Scottie", "Sanda", "Sinobi", "Naviforce", "Mingrui", "Joefox", "Aimeke", "Kosmo", "G-Force", "Emmguel", "Luxur", "Skmei", "Poedagar", "Benyar", "Megir", "Lige", "Smael"]
 UA = {"User-Agent": "Mozilla/5.0 (compatible; TempoluxCatalog/1.0)"}
+
+
+def _word(term, text):
+    return re.search(r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])", text) is not None
+
+
+def verificados():
+    try:
+        with open("verificados.json", encoding="utf-8") as f:
+            return set(json.load(f).get("ids", []))
+    except Exception:
+        return set()
+
+
+VERIFICADOS = verificados()
+
+
+def clasificar(name, cost):
+    """Devuelve (publicar, motivo) para los filtros de imitación y marca."""
+    low = name.lower()
+    if any(re.search(rx, low) for rx in IMITACION_DECLARADA):
+        return False, "imitacion_declarada"
+    marcas = [m for m in MARCAS_TERCEROS if _word(m, low)]
+    if not marcas:
+        return True, ""
+    minimo = max(MARCAS_TERCEROS[m] for m in marcas)
+    if cost < minimo:
+        return False, "precio_incompatible_con_autentico"
+    return False, "requiere_verificacion"
 
 
 def get(url, tries=3):
@@ -144,9 +187,12 @@ def parse(url):
         if vi.startswith("//"):
             vi = "https:" + vi
         colors.append({"c": c[:1].upper() + c[1:], "img": vi.replace("http://", "https://"), "ok": bool(v.get("available"))})
-    if any(x in name.lower() for x in EXCLUIR):
-        return None
     slug = url.rstrip("/").rsplit("/", 1)[-1]
+    if any(x in name.lower() for x in NO_RELOJ):
+        return None
+    ok, motivo = clasificar(name, price)
+    if not ok and not (motivo == "requiere_verificacion" and slug in VERIFICADOS):
+        return {"_excluido": {"id": slug, "name": name, "motivo": motivo, "costo": int(price)}}
     return {
         "id": slug,
         "name": name,
@@ -166,7 +212,14 @@ def main():
     print(f"{len(urls)} productos en el sitemap")
     with ThreadPoolExecutor(max_workers=6) as ex:
         rows = [r for r in ex.map(parse, urls) if r]
-    rows = [r for r in rows if r["stock"]]
+    excl = [r["_excluido"] for r in rows if "_excluido" in r]
+    rows = [r for r in rows if "_excluido" not in r and r["stock"]]
+    for e in sorted(excl, key=lambda e: (e["motivo"], e["name"])):
+        print("EXCLUIDO " + json.dumps(e, ensure_ascii=False))
+    resumen = {}
+    for e in excl:
+        resumen[e["motivo"]] = resumen.get(e["motivo"], 0) + 1
+    print("EXCLUIDOS_RESUMEN " + json.dumps(resumen, ensure_ascii=False))
     seen, uniq = set(), []
     for r in rows:
         k = (r["name"].lower(), r["price"])
