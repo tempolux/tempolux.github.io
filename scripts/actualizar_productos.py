@@ -227,6 +227,37 @@ def parse(url):
     }
 
 
+DIAS_NUEVO = 10
+
+
+def marcar_nuevos(rows):
+    """Registra en vistos.json la fecha en que aparece cada reloj; los que
+    aparecieron en los últimos DIAS_NUEVO días llevan "nuevo": fecha."""
+    import datetime
+    hoy = datetime.date.today()
+    try:
+        with open("vistos.json", encoding="utf-8") as f:
+            vistos = json.load(f)
+    except Exception:
+        vistos = None
+    base = vistos is None
+    vistos = vistos or {}
+    for r in rows:
+        if r["id"] not in vistos:
+            vistos[r["id"]] = "base" if base else hoy.isoformat()
+        f = vistos[r["id"]]
+        if f != "base":
+            try:
+                d = datetime.date.fromisoformat(f)
+                if (hoy - d).days <= DIAS_NUEVO:
+                    r["nuevo"] = f
+            except ValueError:
+                pass
+    with open("vistos.json", "w", encoding="utf-8") as fh:
+        json.dump(vistos, fh, ensure_ascii=False, indent=0, sort_keys=True)
+    print(f"NUEVOS {sum(1 for r in rows if r.get('nuevo'))}")
+
+
 def paginas_producto(rows):
     """Una página pequeña por reloj (p/<id>.html) con la foto como vista previa
     para WhatsApp; abre la ficha del reloj en el catálogo."""
@@ -293,6 +324,7 @@ def main():
     for old in os.listdir("detalles"):
         if old not in keep:
             os.remove(os.path.join("detalles", old))
+    marcar_nuevos(rows)
     paginas_producto(rows)
     for r in rows:
         r.pop("stock", None)

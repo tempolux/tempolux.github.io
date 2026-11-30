@@ -25,6 +25,7 @@
 --blk:#050506;--acc:#d4a537;--accInk:#141006;--gold:linear-gradient(180deg,#f3d27a,#d4a537 55%,#b0821f);--ok:#00a650;--wa:#1faa59}
 :root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
@@ -223,6 +224,36 @@ footer b{color:#eee}
  .drawer{width:100%}
  .bar .ctl select{max-width:46vw}
 }
+/* favoritos */
+.favH{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:#eee}
+.favH svg{width:25px;height:25px}
+.favH[aria-pressed=true]{color:var(--acc)}
+.heart{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:999px;border:0;background:#fffe;color:#555;display:grid;place-items:center;box-shadow:0 1px 3px #0002}
+.heart svg{width:20px;height:20px}
+.heart[aria-pressed=true]{color:#d6336c}.heart[aria-pressed=true] svg{fill:currentColor}
+.favBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.favBar b{font-size:16px}
+.favBar a{display:flex;align-items:center;height:40px;padding:0 14px;border-radius:6px;background:var(--wa);color:#fff;font-weight:600;text-decoration:none;font-size:14px}
+.newTag{position:absolute;top:8px;left:8px;background:var(--gold);color:var(--accInk);font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px}
+.newTag+.inCart{top:32px}
+#newSec .grid{margin-bottom:16px}
+/* acciones de la ficha */
+.pdTools{display:flex;gap:8px;margin:10px 0 2px}
+.tool{display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:999px;border:1px solid #d6d6d6;background:#fff;font-size:14px;font-weight:600;color:#333}
+.tool svg{width:18px;height:18px}
+.tool[aria-pressed=true]{color:#d6336c;border-color:#f0b3c7}.tool[aria-pressed=true] svg{fill:currentColor}
+/* WhatsApp flotante */
+.waFab{position:fixed;right:16px;bottom:18px;z-index:40;width:58px;height:58px;border-radius:999px;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px #0004;text-decoration:none}
+.waFab svg{width:30px;height:30px}
+body.noFab .waFab{display:none}
+@media(max-width:900px){body.noFab .toast{bottom:84px}}
+/* barra fija de compra (celular) */
+.stickyBuy{display:none}
+@media(max-width:900px){
+ .stickyBuy{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:10px;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px #0001}
+ .stickyBuy .sp{font-size:20px;font-weight:600;white-space:nowrap}
+ .stickyBuy button{flex:1;height:46px;border:0;border-radius:6px;background:var(--gold);color:var(--accInk);font-weight:700;font-size:16px}
+}
 @media(prefers-reduced-motion:reduce){.drawer,.menu,.scrim,.toast,.card{transition:none}.skel{animation:none}}
 </style>
 </head>
@@ -237,6 +268,7 @@ footer b{color:#eee}
         <input id="q" type="search" placeholder="Buscar relojes, marcas y más…" aria-label="Buscar" autocomplete="off">
         <button aria-label="Buscar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       </form>
+      <button class="favH" id="favH" aria-label="Ver favoritos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.2-8.6C1.4 8.7 3 5 6.6 5c2 0 3.3 1.1 4.1 2.3h2.6C14.1 6.1 15.4 5 17.4 5 21 5 22.6 8.7 21.2 11.4 19 15.6 12 20 12 20z"/></svg><span class="badge" id="favN" data-n="0">0</span></button>
       <button class="cartBtn" id="openCart" aria-label="Abrir carrito">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>
         <span class="badge" id="cartN" data-n="0">0</span>
@@ -252,6 +284,7 @@ footer b{color:#eee}
     <img src="img/logo.webp" alt="Logo Tempo Lux" width="720" height="720">
   </section>
 
+  <section id="newSec" hidden><h2 class="secT">Recién llegados</h2><div class="grid" id="newGrid"></div></section>
   <section id="brandsSec"><h2 class="secT">Nuestras marcas</h2><div class="brands" id="brands"></div></section>
 
   <div class="main" id="catalogo">
@@ -268,6 +301,7 @@ footer b{color:#eee}
           </select>
         </div>
       </div>
+      <div class="favBar" id="favBar" hidden></div>
       <div class="active" id="active"></div>
       <div class="grid" id="grid"></div>
       <div class="moreWrap"><button class="btnLine" id="more" hidden>Ver más relojes</button></div>
@@ -315,6 +349,7 @@ footer b{color:#eee}
     <a class="send" id="send" href="#" aria-disabled="true">Enviar pedido por WhatsApp</a>
   </div>
 </aside>
+<a class="waFab" id="waFab" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.1z"/><path d="M9 10.5c.5 1.6 1.9 3 3.5 3.5l1.2-1.1 1.8.8-.4 1.6c-3.3.2-6.3-2.8-6.1-6.1l1.6-.4.8 1.8z" fill="currentColor" stroke="none"/></svg></a>
 <div class="toast" id="toast" role="status"><span id="toastTx">Agregado al carrito</span><button id="toastBtn">Ver carrito</button></div>
 
 <script>
@@ -334,7 +369,10 @@ const WATCH=`<svg viewBox="0 0 200 200" aria-hidden="true"><rect x="78" y="14" w
 const img=(u,alt,lazy=true)=>u?`<img src="${esc(u)}" alt="${esc(alt)}" ${lazy?'loading="lazy"':''} onerror="this.outerHTML=window.__w">`:WATCH;
 window.__w=WATCH;
 
-let sideAll=false;let PRODUCTS=[],loading=true,cat="",brand="",price="",query="",sort="rel",shown=PAGE,cart={};
+let sideAll=false,favOnly=false;const favs=new Set();try{(JSON.parse(localStorage.getItem("favs")||"[]")||[]).forEach(x=>favs.add(String(x)))}catch(e){}
+const saveFav=()=>{try{localStorage.setItem("favs",JSON.stringify([...favs]))}catch(e){}};
+const HEART=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-9.2-8.6C1.4 8.7 3 5 6.6 5c2 0 3.3 1.1 4.1 2.3h2.6C14.1 6.1 15.4 5 17.4 5 21 5 22.6 8.7 21.2 11.4 19 15.6 12 20 12 20z"/></svg>`,SHARE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>`;
+let PRODUCTS=[],loading=true,cat="",brand="",price="",query="",sort="rel",shown=PAGE,cart={};
 try{cart=JSON.parse(localStorage.getItem("cart-relojes")||"{}")||{}}catch(e){cart={}}
 const save=()=>{try{localStorage.setItem("cart-relojes",JSON.stringify(cart))}catch(e){}};
 const GENDERS=["Hombre","Dama","Pareja","Niños"];
@@ -342,6 +380,7 @@ const PRICES=[["a","Hasta $100.000",0,100000],["b","$100.000 a $150.000",100000,
 
 /* ===== filtros ===== */
 function match(p,skip){
+  if(favOnly&&!favs.has(p.id))return false;
   if(skip!=="cat"&&cat&&p.gender!==cat)return false;
   if(skip!=="brand"&&brand&&p.brand!==brand)return false;
   if(skip!=="price"&&price){const r=PRICES.find(x=>x[0]===price);if(p.price<=r[2]&&r[2]>0||p.price>r[3])return false}
@@ -355,7 +394,7 @@ function buildFilters(){
   const topBrands=Object.keys(all).sort((a,b)=>(a==="Otras marcas")-(b==="Otras marcas")||all[b]-all[a]);
   const gAll={};PRODUCTS.forEach(p=>{if(p.gender)gAll[p.gender]=(gAll[p.gender]||0)+1});
   $("#brands").innerHTML=topBrands.filter(b=>b!=="Otras marcas").slice(0,8).map(b=>`<button data-k="brand" data-v="${esc(b)}">${esc(b)}</button>`).join("")+`<button class="all" id="allBrands">Ver todas</button>`;
-  $("#brandsSec").hidden=!!(cat||brand||price||query);
+  $("#brandsSec").hidden=!!(cat||brand||price||query||favOnly);
   const pc={};PRODUCTS.forEach(p=>{const r=PRICES.find(x=>p.price>x[2]-(x[2]?0:1)&&p.price<=x[3]);if(r)pc[r[0]]=(pc[r[0]]||0)+1});
   $("#mBody").innerHTML=`<button class="mAll" data-k="cat" data-v="">Ver todos los relojes<span>${PRODUCTS.length}</span></button>
     <h4>¿Para quién?</h4><div class="tiles">${GENDERS.filter(g=>gAll[g]).map(g=>`<button data-k="cat" data-v="${esc(g)}" aria-pressed="${cat===g}">${esc(g)}<span>${gAll[g]} relojes</span></button>`).join("")}</div>
@@ -369,7 +408,7 @@ function buildFilters(){
   $("#side").innerHTML=`<div class="grp"><h3>Para quién</h3>${GENDERS.filter(g=>gens[g]||cat===g).map(g=>opt("cat",g,g,gens[g]||0,cat===g)).join("")}</div>
     <div class="grp"><h3>Precio</h3><div class="pills">${PRICES.map(r=>`<button class="pill" data-k="price" data-v="${r[0]}" aria-pressed="${price===r[0]}">${r[1]}</button>`).join("")}</div></div>
     <div class="grp"><h3>Marca</h3>${showB.map(b=>opt("brand",b,b,brands[b]||0,brand===b)).join("")}${bl.length>9?`<button class="moreB" id="sideMore">${sideAll?"Ver menos":"Ver todas las marcas ("+bl.length+")"}</button>`:""}</div>`;
-  const chips=[];if(query)chips.push(["q",`"${query}"`]);if(cat)chips.push(["cat",cat]);if(brand)chips.push(["brand",brand]);if(price)chips.push(["price",PRICES.find(x=>x[0]===price)[1]]);
+  const chips=[];if(favOnly)chips.push(["fav","Favoritos"]);if(query)chips.push(["q",`"${query}"`]);if(cat)chips.push(["cat",cat]);if(brand)chips.push(["brand",brand]);if(price)chips.push(["price",PRICES.find(x=>x[0]===price)[1]]);
   $("#active").innerHTML=chips.map(c=>`<button data-clear="${c[0]}">${esc(c[1])} ✕</button>`).join("")+(chips.length>1?`<button data-clear="all">Limpiar todo</button>`:"");
 }
 function setFilter(k,v){
@@ -383,34 +422,48 @@ document.addEventListener("click",e=>{const b=e.target.closest("#side [data-k],#
   if(e.target.closest("#allBrands,#fBtn,#menuBtn"))openMenu(true)});
 $("#side").addEventListener("click",e=>{if(e.target.closest("#sideMore")){sideAll=!sideAll;buildFilters()}});
 $("#active").addEventListener("click",e=>{const b=e.target.closest("[data-clear]");if(!b)return;const k=b.dataset.clear;
-  if(k==="q"||k==="all"){query="";$("#q").value=""}if(k==="cat"||k==="all")cat="";if(k==="brand"||k==="all")brand="";if(k==="price"||k==="all")price="";shown=PAGE;buildFilters();render()});
+  if(k==="q"||k==="all"){query="";$("#q").value=""}if(k==="fav"||k==="all")favOnly=false;if(k==="cat"||k==="all")cat="";if(k==="brand"||k==="all")brand="";if(k==="price"||k==="all")price="";shown=PAGE;buildFilters();render()});
 
 $("#sort").addEventListener("change",e=>{sort=e.target.value;render()});
 let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{query=e.target.value.trim().toLowerCase();shown=PAGE;buildFilters();render()},200)});
 $("#searchForm").addEventListener("submit",e=>{e.preventDefault();query=$("#q").value.trim().toLowerCase();shown=PAGE;buildFilters();render();$("#q").blur();if(location.hash)history.replaceState(null,"",location.pathname);closeProduct();$("#catalogo").scrollIntoView({behavior:"smooth"})});
 $("#more").addEventListener("click",()=>{shown+=PAGE;render()});
-$("#home").addEventListener("click",e=>{e.preventDefault();query="";cat="";brand="";price="";$("#q").value="";shown=PAGE;buildFilters();render();window.scrollTo({top:0,behavior:"smooth"})});
+$("#home").addEventListener("click",e=>{e.preventDefault();favOnly=false;query="";cat="";brand="";price="";$("#q").value="";shown=PAGE;buildFilters();render();window.scrollTo({top:0,behavior:"smooth"})});
 
 /* ===== listado ===== */
 function render(){
   if(loading){$("#grid").innerHTML=Array.from({length:8},()=>`<div class="card"><div class="ph skel"></div><div class="cb"><div class="nm skel" style="border-radius:4px"></div></div></div>`).join("");return}
   let list=PRODUCTS.filter(p=>match(p));
+  if(sort==="rel"&&(cat||brand||price||query||favOnly))list=list.filter(p=>p.nuevo).sort((a,b)=>b.nuevo.localeCompare(a.nuevo)).concat(list.filter(p=>!p.nuevo));
   if(sort==="asc")list=[...list].sort((a,b)=>a.price-b.price);
   if(sort==="desc")list=[...list].sort((a,b)=>b.price-a.price);
   const total=list.length;
   $("#count").innerHTML=`<b>${total.toLocaleString("es-CO")}</b> ${total===1?"resultado":"resultados"}`;
   $("#more").hidden=shown>=total;
-  $("#grid").innerHTML=total?list.slice(0,shown).map(p=>{const n=inCart(p.id);return `
+  $("#favH").setAttribute("aria-pressed",favOnly);
+  const fb=$("#favBar");fb.hidden=!favOnly;
+  if(favOnly){const fl=PRODUCTS.filter(p=>favs.has(p.id));
+    fb.innerHTML=fl.length?`<b>Tus favoritos (${fl.length})</b><a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola "+STORE+", me gustan estos relojes:\n\n"+fl.map(p=>"• "+p.name+" – "+cop(p.price)+"\n  "+plink(p.id)).join("\n")+"\n\n¿Cuáles tienen disponibles?")}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:`<span>Aún no tienes favoritos. Toca el ♥ de un reloj para guardarlo.</span>`}
+  const nl=PRODUCTS.filter(p=>p.nuevo).sort((a,b)=>b.nuevo.localeCompare(a.nuevo)).slice(0,10);
+  $("#newSec").hidden=!nl.length||!!(cat||brand||price||query||favOnly);
+  $("#newGrid").innerHTML=nl.map(card).join("");
+  $("#grid").innerHTML=total?list.slice(0,shown).map(card).join(""):`<div class="empty">${favOnly?"No hay favoritos con estos filtros.":"No encontramos relojes con esa búsqueda.<br>Prueba con otra palabra o quita filtros."}</div>`;
+}
+function card(p){const n=inCart(p.id);return `
     <a class="card" href="#p-${esc(p.id)}">
-      <div class="ph">${img(thumb(p.img),p.name)}${n?`<span class="inCart">En carrito (${n})</span>`:""}</div>
+      <div class="ph">${img(thumb(p.img),p.name)}${p.nuevo?`<span class="newTag">Nuevo</span>`:""}${n?`<span class="inCart">En carrito (${n})</span>`:""}<button class="heart" data-fav="${esc(p.id)}" aria-pressed="${favs.has(p.id)}" aria-label="Guardar en favoritos">${HEART}</button></div>
       <div class="cb">
         <div class="nm">${esc(p.name)}</div>
         <div class="pr">${cop(p.price)}</div>
         <div class="sh">Envío gratis Bogotá y Soacha</div>
         <div class="mt">${esc(p.brand)}${p.c>1?" · "+p.c+" colores":""}</div>
       </div>
-    </a>`}).join(""):`<div class="empty">No encontramos relojes con esa búsqueda.<br>Prueba con otra palabra o quita filtros.</div>`;
-}
+    </a>`}
+function toggleFav(id){if(favs.has(id))favs.delete(id);else favs.add(id);saveFav();$("#favN").textContent=favs.size;$("#favN").dataset.n=favs.size;
+  document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>b.setAttribute("aria-pressed",favs.has(id)));
+  if(favOnly){buildFilters();render()}return favs.has(id)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fav]");if(!b)return;e.preventDefault();e.stopPropagation();const on=toggleFav(b.dataset.fav);toast(on?"Guardado en favoritos":"Quitado de favoritos",false)},true);
+$("#favH").addEventListener("click",()=>{favOnly=!favOnly;shown=PAGE;buildFilters();render();if(location.hash)history.replaceState(null,"",location.pathname);closeProduct();$("#catalogo").scrollIntoView({behavior:"smooth"})});
 
 /* ===== carrito (clave "id" o "id::Color") ===== */
 const pidOf=k=>k.split("::")[0],colorOf=k=>k.split("::")[1]||"";
@@ -445,14 +498,16 @@ function updateLink(){
 }
 ["fName","fTel","fCity","fAddr","fNote"].forEach(id=>$("#"+id).addEventListener("input",updateLink));
 $("#form").addEventListener("submit",e=>e.preventDefault());
-const openMenu=on=>{$("#menu").classList.toggle("on",on);$("#scrim").classList.toggle("on",on);$("#menu").setAttribute("aria-hidden",!on)};
-const openCart=on=>{$("#drawer").classList.toggle("on",on);$("#scrim").classList.toggle("on",on);$("#drawer").setAttribute("aria-hidden",!on)};
+const fabSync=()=>document.body.classList.toggle("noFab",["#pd","#drawer","#menu"].some(s=>$(s).classList.contains("on")));
+$("#waFab").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Hola "+STORE+", quiero información sobre sus relojes.");
+const openMenu=on=>{$("#menu").classList.toggle("on",on);$("#scrim").classList.toggle("on",on);$("#menu").setAttribute("aria-hidden",!on);fabSync()};
+const openCart=on=>{$("#drawer").classList.toggle("on",on);$("#scrim").classList.toggle("on",on);$("#drawer").setAttribute("aria-hidden",!on);fabSync()};
 $("#openCart").addEventListener("click",()=>openCart(true));
 $("#pdCart").addEventListener("click",()=>openCart(true));
 $("#closeCart").addEventListener("click",()=>openCart(false));
 $("#scrim").addEventListener("click",()=>{openCart(false);openMenu(false)});
 $("#closeMenu").addEventListener("click",()=>openMenu(false));
-let tt;function toast(tx){$("#toastTx").textContent=tx;$("#toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("#toast").classList.remove("on"),2600)}
+let tt;function toast(tx,btn=true){$("#toastBtn").hidden=!btn;$("#toastTx").textContent=tx;$("#toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("#toast").classList.remove("on"),2600)}
 $("#toastBtn").addEventListener("click",()=>{$("#toast").classList.remove("on");openCart(true)});
 function addToCart(k,q,im){cart[k]=(cart[k]||0)+q;if(im){cimg[k]=im;try{localStorage.setItem("cart-img",JSON.stringify(cimg))}catch(e){}}save();renderCart();render()}
 
@@ -483,6 +538,7 @@ function openProduct(id){
       <div class="crumb">${esc(p.brand)}${p.gender?" · "+esc(p.gender):""}</div>
       <h1>${esc(p.name)}</h1>
       <div class="bigPr">${cop(p.price)}</div>
+      <div class="pdTools"><button class="tool" data-fav="${esc(id)}" aria-pressed="${favs.has(id)}">${HEART}Favorito</button><button class="tool" id="pdShare">${SHARE}Compartir</button></div>
       <div class="perk">${ICON_OK}<div><b>Envío gratis</b> en Bogotá y Soacha</div></div>
       <div class="perk">${ICON_CASH}<div>Pago contraentrega en Bogotá y Soacha</div></div>
       <div class="perk" style="color:var(--mute)">${ICON_OK}<div>Otras ciudades: el envío se cotiza aparte por WhatsApp</div></div>
@@ -497,7 +553,8 @@ function openProduct(id){
       <div class="hint" id="hint"></div>
     </div>
    </div>
-   <div class="descBox"><h2>Descripción</h2><div class="desc" id="pdDesc">Cargando…</div></div>`;
+   <div class="descBox"><h2>Descripción</h2><div class="desc" id="pdDesc">Cargando…</div></div>
+   <div class="stickyBuy"><span class="sp">${cop(p.price)}</span><button id="sbBuy">Comprar ahora</button></div>`;
   drawGallery();
   const key=()=>sel?id+"::"+sel:id;
   const colImg=()=>{const c=colors.find(x=>x.c===sel);return c&&c.img?small(c.img):""};
@@ -511,13 +568,14 @@ function openProduct(id){
     const q=e.target.closest("[data-q]");if(q){qty=Math.max(1,Math.min(10,qty+Number(q.dataset.q)));$("#qv").textContent=qty;return}
     const cb=e.target.closest("[data-ci]");if(cb){const c=colors[Number(cb.dataset.ci)];sel=c.c;$("#hint").textContent="";drawColors();wa();
       if(c.img){let i=pdImgs.indexOf(c.img);if(i<0){pdImgs.unshift(c.img);drawGallery();i=0}slideTo(i)}return}
-    const add=e.target.closest("#pdAdd,#pdBuy");if(add){
+    if(e.target.closest("#pdShare")){shareP(p);return}
+    const add=e.target.closest("#pdAdd,#pdBuy,#sbBuy");if(add){
       if(colors.length&&!sel){$("#hint").textContent="Elige un color antes de continuar.";$("#pdColors").scrollIntoView({behavior:"smooth",block:"center"});return}
       addToCart(key(),qty,colImg());
-      if(add.id==="pdBuy"){openCart(true)}else{toast("Agregado al carrito")}
+      if(add.id!=="pdAdd"){openCart(true)}else{toast("Agregado al carrito")}
     }
   };
-  $("#pd").classList.add("on");$("#pd").setAttribute("aria-hidden","false");$("#pd").scrollTop=0;
+  $("#pd").classList.add("on");$("#pd").setAttribute("aria-hidden","false");$("#pd").scrollTop=0;fabSync();
   document.body.style.overflow="hidden";
   fetch("detalles/"+encodeURIComponent(id)+".json").then(r=>r.ok?r.json():null).then(d=>{
     if(location.hash!=="#p-"+id)return;
@@ -533,7 +591,11 @@ function openProduct(id){
     $("#pdDesc").textContent=d.desc?String(d.desc).replace(/([^\n])\s*(🎯|✅|✔️|✔|👉|⭐|🔹|🔸|•)/gu,"$1\n$2").replace(/\n{2,}/g,"\n"):"Escríbenos por WhatsApp para más detalles de este reloj.";
   }).catch(()=>{$("#pdDesc").textContent="Escríbenos por WhatsApp para más detalles de este reloj."});
 }
-function closeProduct(){$("#pd").classList.remove("on");$("#pd").setAttribute("aria-hidden","true");document.body.style.overflow=""}
+function shareP(p){const url=plink(p.id),text=p.name+" – "+cop(p.price)+" en "+STORE;
+  if(navigator.share){navigator.share({title:p.name,text,url}).catch(()=>{});return}
+  const wa=()=>{location.href="https://wa.me/?text="+encodeURIComponent(text+"\n"+url)};
+  if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast("Enlace copiado",false),wa);else wa()}
+function closeProduct(){$("#pd").classList.remove("on");$("#pd").setAttribute("aria-hidden","true");document.body.style.overflow="";fabSync()}
 function route(){const m=location.hash.match(/^#p-(.+)$/);let id="";if(m){try{id=decodeURIComponent(m[1])}catch(e){id=m[1]}}if(id&&PRODUCTS.some(p=>p.id===id))openProduct(id);else closeProduct()}
 let inner=false;
 window.addEventListener("hashchange",()=>{inner=true;route()});
@@ -543,13 +605,15 @@ document.addEventListener("keydown",e=>{
   if($("#pd").classList.contains("on")){if(e.key==="ArrowLeft")slideTo(curSlide()-1);if(e.key==="ArrowRight")slideTo(curSlide()+1)}
 });
 
+$("#favN").textContent=favs.size;$("#favN").dataset.n=favs.size;
 $("#waTxt").textContent="+57 "+WHATSAPP.slice(2,5)+" "+WHATSAPP.slice(5,8)+" "+WHATSAPP.slice(8);
 
 /* ===== carga ===== */
 render();
 fetch("products.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{
   loading=false;
-  if(Array.isArray(d))PRODUCTS=d.filter(p=>p&&p.id&&p.name&&Number(p.price)>0).map(p=>({id:String(p.id),name:String(p.name),brand:String(p.brand||"Otras marcas"),gender:String(p.gender||""),price:Number(p.price),img:String(p.img||""),n:Number(p.n)||1,c:Number(p.c)||0}));
+  if(Array.isArray(d))PRODUCTS=d.filter(p=>p&&p.id&&p.name&&Number(p.price)>0).map(p=>({id:String(p.id),name:String(p.name),brand:String(p.brand||"Otras marcas"),gender:String(p.gender||""),price:Number(p.price),img:String(p.img||""),n:Number(p.n)||1,c:Number(p.c)||0,nuevo:/^\d{4}-\d{2}-\d{2}$/.test(p.nuevo||"")?p.nuevo:""}));
+  for(const f of [...favs])if(!PRODUCTS.some(p=>p.id===f)&&PRODUCTS.length)favs.delete(f);saveFav();$("#favN").textContent=favs.size;$("#favN").dataset.n=favs.size;
   if(PRODUCTS.length){for(const k in cart)if(!PRODUCTS.some(p=>p.id===pidOf(k)))delete cart[k];save()}
   buildFilters();render();renderCart();route();
 }).catch(()=>{loading=false;render()});

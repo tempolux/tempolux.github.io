@@ -26,6 +26,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add products.json detalles p
+          git add products.json detalles p vistos.json
           git diff --cached --quiet || git commit -m "Actualizar productos del proveedor"
           git pull --rebase origin main && git push
