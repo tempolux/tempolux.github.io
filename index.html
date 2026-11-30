@@ -45,15 +45,26 @@ svg.i{width:20px;height:20px;flex:none}
 .cartBtn svg{width:26px;height:26px}
 .badge{position:absolute;top:2px;right:0;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--acc);color:var(--accInk);font-size:12px;font-weight:700;display:grid;place-items:center}
 .badge[data-n="0"]{display:none}
-.cats{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
-.cats::-webkit-scrollbar{display:none}
-.cat{flex:none;height:34px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:#cfd3d7;font-size:14px;font-weight:500;white-space:nowrap}
-.cat[aria-pressed=true]{background:var(--gold);color:var(--accInk);font-weight:600}
-.strip{background:#fff;border-bottom:1px solid var(--line);font-size:13px;color:#333}
-.strip .wrap{display:flex;gap:18px;justify-content:center;overflow-x:auto;white-space:nowrap;padding:7px 12px;scrollbar-width:none}
-.strip span{flex:none;display:flex;align-items:center;gap:6px}
-.strip svg{width:16px;height:16px;color:var(--ok)}
 
+.ann{background:#1a1408;color:#f3d27a;font-size:13px;text-align:center;padding:6px 10px;line-height:1.3}
+.ann b{color:#fff;font-weight:600}
+.menuBtn{display:flex;align-items:center;gap:6px;height:40px;padding:0 8px;border:0;background:none;color:#eee;font-size:15px;font-weight:600}
+.menuBtn svg{width:24px;height:24px}
+/* menú lateral */
+.menu{position:fixed;z-index:80;top:0;left:0;height:100%;width:min(330px,88vw);background:#fff;transform:translateX(-105%);transition:transform .25s;display:flex;flex-direction:column}
+.menu.on{transform:none}
+.mHead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;background:var(--blk);color:#eee}
+.mBody{overflow-y:auto;flex:1;padding:6px 0 20px}
+.mBody h4{margin:14px 16px 4px;font-size:12px;color:var(--mute);text-transform:none;font-weight:600}
+.mBody button,.mBody a{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 16px;border:0;border-bottom:1px solid #f1f1f1;background:none;text-align:left;font-size:15px;text-decoration:none;color:var(--ink)}
+.mBody button span{color:var(--mute);font-size:13px}
+.mBody button[aria-pressed=true]{font-weight:700;background:#faf6ea}
+/* nuestras marcas */
+.secT{font-size:18px;font-weight:600;margin:4px 0 10px}
+.brands{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:16px}
+.brands button{height:52px;border:1px solid var(--line);border-radius:8px;background:#fff;font:700 15px/1.1 Barlow,sans-serif;color:#222;padding:0 6px}
+.brands button.all{background:var(--blk);color:var(--acc)}
+.fBtn{height:38px;padding:0 14px;border:1px solid #d6d6d6;background:#fff;border-radius:6px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
 /* banner compacto */
 .banner{margin:12px 0;border-radius:10px;overflow:hidden;background:radial-gradient(120% 140% at 85% 50%,#2a2214,#050506 60%);color:#eee;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:96px}
 .banner .tx{padding:14px 16px}
@@ -184,6 +195,8 @@ footer b{color:#eee}
  .search{order:3;flex-basis:100%;height:40px}
  .brand{margin-right:auto}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .brands{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .menuBtn .lbl{display:none}
  .wrap{padding:0 8px}
  .cb{padding:8px 10px 10px}
  .pr{font-size:19px}
@@ -191,14 +204,16 @@ footer b{color:#eee}
  .drawer{width:100%}
  .bar .ctl select{max-width:46vw}
 }
-@media(prefers-reduced-motion:reduce){.drawer,.scrim,.toast,.card{transition:none}.skel{animation:none}}
+@media(prefers-reduced-motion:reduce){.drawer,.menu,.scrim,.toast,.card{transition:none}.skel{animation:none}}
 </style>
 </head>
 <body>
 
+<div class="ann"><b>Envío incluido a toda Colombia</b> · Pagas al recibir</div>
 <header class="hd">
   <div class="wrap">
     <div class="hdRow">
+      <button class="menuBtn" id="menuBtn" aria-label="Categorías"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lbl">Categorías</span></button>
       <a class="brand" href="#" id="home"><img src="img/mark.webp" alt="" width="40" height="35">TEMPO <b>LUX</b></a>
       <form class="search" id="searchForm" role="search">
         <input id="q" type="search" placeholder="Buscar relojes, marcas y más…" aria-label="Buscar" autocomplete="off">
@@ -209,15 +224,9 @@ footer b{color:#eee}
         <span class="badge" id="cartN" data-n="0">0</span>
       </button>
     </div>
-    <nav class="cats" id="cats" aria-label="Categorías"></nav>
   </div>
 </header>
 
-<div class="strip"><div class="wrap">
-  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>Envío incluido a toda Colombia</span>
-  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Pagas al recibir</span>
-  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>Pide por WhatsApp</span>
-</div></div>
 
 <main class="wrap">
   <section class="banner" aria-label="Tempo Lux">
@@ -225,13 +234,15 @@ footer b{color:#eee}
     <img src="img/logo.webp" alt="Logo Tempo Lux" width="720" height="720">
   </section>
 
+  <section id="brandsSec"><h2 class="secT">Nuestras marcas</h2><div class="brands" id="brands"></div></section>
+
   <div class="main" id="catalogo">
     <aside class="side" id="side" aria-label="Filtros"></aside>
     <section>
       <div class="bar">
         <div class="cnt" id="count">Cargando…</div>
         <div class="ctl">
-          <select id="brandSel" class="mobileOnly" aria-label="Marca"></select>
+          <button class="fBtn mobileOnly" id="fBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtrar</button>
           <select id="sort" aria-label="Ordenar">
             <option value="rel">Más relevantes</option>
             <option value="asc">Menor precio</option>
@@ -262,6 +273,10 @@ footer b{color:#eee}
 </section>
 
 <div class="scrim" id="scrim"></div>
+<nav class="menu" id="menu" aria-label="Categorías" aria-hidden="true">
+  <div class="mHead"><span class="brand"><img src="img/mark.webp" alt="" width="40" height="35">TEMPO <b>LUX</b></span><button class="x" id="closeMenu" aria-label="Cerrar">✕</button></div>
+  <div class="mBody" id="mBody"></div>
+</nav>
 <aside class="drawer" id="drawer" aria-label="Carrito" aria-hidden="true">
   <div class="dHead"><h2>Tu carrito</h2><button class="x" id="closeCart" aria-label="Cerrar">✕</button></div>
   <div class="dBody">
@@ -318,15 +333,18 @@ function buildFilters(){
   const brands=countBy("brand","brand"),gens=countBy("gender","cat");
   const all={};PRODUCTS.forEach(p=>all[p.brand]=(all[p.brand]||0)+1);
   const topBrands=Object.keys(all).sort((a,b)=>all[b]-all[a]);
-  $("#cats").innerHTML=`<button class="cat" data-k="cat" data-v="" aria-pressed="${!cat&&!brand}">Todos</button>`+
-    GENDERS.filter(g=>PRODUCTS.some(p=>p.gender===g)).map(g=>`<button class="cat" data-k="cat" data-v="${esc(g)}" aria-pressed="${cat===g}">${esc(g)}</button>`).join("")+
-    topBrands.filter(b=>b!=="Otras marcas").slice(0,10).map(b=>`<button class="cat" data-k="brand" data-v="${esc(b)}" aria-pressed="${brand===b}">${esc(b)}</button>`).join("");
+  const gAll={};PRODUCTS.forEach(p=>{if(p.gender)gAll[p.gender]=(gAll[p.gender]||0)+1});
+  $("#brands").innerHTML=topBrands.filter(b=>b!=="Otras marcas").slice(0,8).map(b=>`<button data-k="brand" data-v="${esc(b)}">${esc(b)}</button>`).join("")+`<button class="all" id="allBrands">Ver todas</button>`;
+  $("#brandsSec").hidden=!!(cat||brand||price||query);
+  $("#mBody").innerHTML=`<button data-k="cat" data-v="" aria-pressed="${!cat&&!brand&&!price}">Todos los relojes<span>${PRODUCTS.length}</span></button>
+    <h4>Para</h4>${GENDERS.filter(g=>gAll[g]).map(g=>`<button data-k="cat" data-v="${esc(g)}" aria-pressed="${cat===g}">${esc(g)}<span>${gAll[g]}</span></button>`).join("")}
+    <h4>Precio</h4>${PRICES.map(r=>`<button data-k="price" data-v="${r[0]}" aria-pressed="${price===r[0]}">${r[1]}</button>`).join("")}
+    <h4>Marcas</h4>${topBrands.map(b=>`<button data-k="brand" data-v="${esc(b)}" aria-pressed="${brand===b}">${esc(b)}<span>${all[b]}</span></button>`).join("")}
+    <h4>Contacto</h4><a href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`;
   const prices={};PRODUCTS.filter(p=>match(p,"price")).forEach(p=>{const r=PRICES.find(x=>p.price>x[2]-(x[2]?0:1)&&p.price<=x[3]);if(r)prices[r[0]]=(prices[r[0]]||0)+1});
   $("#side").innerHTML=`<h3>Para</h3>${GENDERS.filter(g=>gens[g]||cat===g).map(g=>`<button data-k="cat" data-v="${esc(g)}" aria-pressed="${cat===g}">${esc(g)}<span>${gens[g]||0}</span></button>`).join("")}
     <h3>Precio</h3>${PRICES.map(r=>`<button data-k="price" data-v="${r[0]}" aria-pressed="${price===r[0]}">${r[1]}<span>${prices[r[0]]||0}</span></button>`).join("")}
     <h3>Marca</h3>${Object.keys(brands).sort((a,b)=>brands[b]-brands[a]).map(b=>`<button data-k="brand" data-v="${esc(b)}" aria-pressed="${brand===b}">${esc(b)}<span>${brands[b]}</span></button>`).join("")}`;
-  $("#brandSel").innerHTML=`<option value="">Todas las marcas</option>`+Object.keys(brands).sort((a,b)=>brands[b]-brands[a]).map(b=>`<option value="${esc(b)}">${esc(b)} (${brands[b]})</option>`).join("");
-  $("#brandSel").value=brand;
   const chips=[];if(query)chips.push(["q",`"${query}"`]);if(cat)chips.push(["cat",cat]);if(brand)chips.push(["brand",brand]);if(price)chips.push(["price",PRICES.find(x=>x[0]===price)[1]]);
   $("#active").innerHTML=chips.map(c=>`<button data-clear="${c[0]}">${esc(c[1])} ✕</button>`).join("")+(chips.length>1?`<button data-clear="all">Limpiar todo</button>`:"");
 }
@@ -337,10 +355,11 @@ function setFilter(k,v){
   shown=PAGE;buildFilters();render();
   const t=$("#catalogo").getBoundingClientRect().top;if(t<0)window.scrollTo({top:window.scrollY+t-110,behavior:"smooth"});
 }
-document.addEventListener("click",e=>{const b=e.target.closest("#cats [data-k],#side [data-k]");if(b)setFilter(b.dataset.k,b.dataset.v)});
+document.addEventListener("click",e=>{const b=e.target.closest("#side [data-k],#mBody [data-k],#brands [data-k]");if(b){if(b.closest("#mBody"))openMenu(false);setFilter(b.dataset.k,b.dataset.v);return}
+  if(e.target.closest("#allBrands,#fBtn,#menuBtn"))openMenu(true)});
 $("#active").addEventListener("click",e=>{const b=e.target.closest("[data-clear]");if(!b)return;const k=b.dataset.clear;
   if(k==="q"||k==="all"){query="";$("#q").value=""}if(k==="cat"||k==="all")cat="";if(k==="brand"||k==="all")brand="";if(k==="price"||k==="all")price="";shown=PAGE;buildFilters();render()});
-$("#brandSel").addEventListener("change",e=>{brand=e.target.value;shown=PAGE;buildFilters();render()});
+
 $("#sort").addEventListener("change",e=>{sort=e.target.value;render()});
 let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{query=e.target.value.trim().toLowerCase();shown=PAGE;buildFilters();render()},200)});
 $("#searchForm").addEventListener("submit",e=>{e.preventDefault();query=$("#q").value.trim().toLowerCase();shown=PAGE;buildFilters();render();$("#q").blur();if(location.hash)history.replaceState(null,"",location.pathname);closeProduct();$("#catalogo").scrollIntoView({behavior:"smooth"})});
@@ -398,11 +417,13 @@ function updateLink(){
 }
 ["fName","fTel","fCity","fAddr","fNote"].forEach(id=>$("#"+id).addEventListener("input",updateLink));
 $("#form").addEventListener("submit",e=>e.preventDefault());
+const openMenu=on=>{$("#menu").classList.toggle("on",on);$("#scrim").classList.toggle("on",on);$("#menu").setAttribute("aria-hidden",!on)};
 const openCart=on=>{$("#drawer").classList.toggle("on",on);$("#scrim").classList.toggle("on",on);$("#drawer").setAttribute("aria-hidden",!on)};
 $("#openCart").addEventListener("click",()=>openCart(true));
 $("#pdCart").addEventListener("click",()=>openCart(true));
 $("#closeCart").addEventListener("click",()=>openCart(false));
-$("#scrim").addEventListener("click",()=>openCart(false));
+$("#scrim").addEventListener("click",()=>{openCart(false);openMenu(false)});
+$("#closeMenu").addEventListener("click",()=>openMenu(false));
 let tt;function toast(tx){$("#toastTx").textContent=tx;$("#toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("#toast").classList.remove("on"),2600)}
 $("#toastBtn").addEventListener("click",()=>{$("#toast").classList.remove("on");openCart(true)});
 function addToCart(k,q,im){cart[k]=(cart[k]||0)+q;if(im){cimg[k]=im;try{localStorage.setItem("cart-img",JSON.stringify(cimg))}catch(e){}}save();renderCart();render()}
@@ -487,7 +508,7 @@ let inner=false;
 window.addEventListener("hashchange",()=>{inner=true;route()});
 $("#pdBack").addEventListener("click",()=>{if(inner)history.back();else{history.replaceState(null,"",location.pathname);closeProduct()}});
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"){if($("#drawer").classList.contains("on"))openCart(false);else if($("#pd").classList.contains("on"))$("#pdBack").click()}
+  if(e.key==="Escape"){if($("#menu").classList.contains("on"))openMenu(false);else if($("#drawer").classList.contains("on"))openCart(false);else if($("#pd").classList.contains("on"))$("#pdBack").click()}
   if($("#pd").classList.contains("on")){if(e.key==="ArrowLeft")slideTo(curSlide()-1);if(e.key==="ArrowRight")slideTo(curSlide()+1)}
 });
 
