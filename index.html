@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="theme-color" content="#050506">
+<meta name="color-scheme" content="only light">
 <meta name="description" content="Tempo Lux: relojes Curren, Q&amp;Q, Casio y más. Envío incluido a toda Colombia y pago contraentrega.">
 <meta property="og:title" content="Tempo Lux · Relojes">
 <meta property="og:description" content="Relojes con envío incluido a toda Colombia y pago contraentrega. Pide por WhatsApp.">
@@ -20,7 +21,7 @@
    PICTURE: las fotos de los relojes son las protagonistas; el logo vive en la cabecera y en un banner compacto.
    COLOUR and TYPE: fondo gris claro de tienda, cabecera negra del logo, dorado para acciones, verde para envío; Barlow + Cinzel para la marca.
    LAYOUT: cabecera fija con buscador, barra de categorías, banner bajo, filtros laterales en escritorio, 2 columnas en celular. */
-:root{color-scheme:light;--bg:#ededed;--card:#fff;--ink:#1a1a1a;--mute:#6b6b6b;--line:#e3e3e3;
+:root{color-scheme:only light;--bg:#ededed;--card:#fff;--ink:#1a1a1a;--mute:#6b6b6b;--line:#e3e3e3;
 --blk:#050506;--acc:#d4a537;--accInk:#141006;--gold:linear-gradient(180deg,#f3d27a,#d4a537 55%,#b0821f);--ok:#00a650;--wa:#1faa59}
 :root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -50,15 +51,20 @@ svg.i{width:20px;height:20px;flex:none}
 .ann b{color:#fff;font-weight:600}
 .menuBtn{display:flex;align-items:center;gap:6px;height:40px;padding:0 8px;border:0;background:none;color:#eee;font-size:15px;font-weight:600}
 .menuBtn svg{width:24px;height:24px}
-/* menú lateral */
-.menu{position:fixed;z-index:80;top:0;left:0;height:100%;width:min(330px,88vw);background:#fff;transform:translateX(-105%);transition:transform .25s;display:flex;flex-direction:column}
+/* menú */
+.menu{position:fixed;z-index:80;top:0;left:0;height:100%;width:min(400px,100%);background:#0b0b0d;color:#ececec;transform:translateX(-105%);transition:transform .25s;display:flex;flex-direction:column}
 .menu.on{transform:none}
-.mHead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;background:var(--blk);color:#eee}
-.mBody{overflow-y:auto;flex:1;padding:6px 0 20px}
-.mBody h4{margin:14px 16px 4px;font-size:12px;color:var(--mute);text-transform:none;font-weight:600}
-.mBody button,.mBody a{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 16px;border:0;border-bottom:1px solid #f1f1f1;background:none;text-align:left;font-size:15px;text-decoration:none;color:var(--ink)}
-.mBody button span{color:var(--mute);font-size:13px}
-.mBody button[aria-pressed=true]{font-weight:700;background:#faf6ea}
+.mHead{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 10px 14px;border-bottom:1px solid #222}
+.mBody{overflow-y:auto;flex:1;padding:6px 14px 24px}
+.mBody h4{margin:18px 0 8px;font-size:14px;color:var(--acc);font-weight:600}
+.mAll{display:flex;justify-content:space-between;align-items:center;width:100%;height:50px;margin-top:10px;padding:0 16px;border:0;border-radius:10px;background:var(--gold);color:var(--accInk);font-size:16px;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:58px;padding:8px 12px;border:1px solid #2a2a30;border-radius:10px;background:#17171b;color:#f2f2f2;text-align:left;font-size:15px;font-weight:600;line-height:1.2}
+.tiles button span{font-size:12px;font-weight:400;color:#9a9aa3}
+.tiles button[aria-pressed=true]{border-color:var(--acc);background:#231d0d;color:#f3d27a}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles.three button{min-height:50px;font-size:14px}
+.mWa{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;margin-top:22px;border-radius:10px;background:var(--wa);color:#fff;font-weight:700;text-decoration:none}
 /* nuestras marcas */
 .secT{font-size:18px;font-weight:600;margin:4px 0 10px}
 .brands{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:16px}
@@ -332,15 +338,16 @@ function countBy(key,skip){const c={};PRODUCTS.filter(p=>match(p,skip)).forEach(
 function buildFilters(){
   const brands=countBy("brand","brand"),gens=countBy("gender","cat");
   const all={};PRODUCTS.forEach(p=>all[p.brand]=(all[p.brand]||0)+1);
-  const topBrands=Object.keys(all).sort((a,b)=>all[b]-all[a]);
+  const topBrands=Object.keys(all).sort((a,b)=>(a==="Otras marcas")-(b==="Otras marcas")||all[b]-all[a]);
   const gAll={};PRODUCTS.forEach(p=>{if(p.gender)gAll[p.gender]=(gAll[p.gender]||0)+1});
   $("#brands").innerHTML=topBrands.filter(b=>b!=="Otras marcas").slice(0,8).map(b=>`<button data-k="brand" data-v="${esc(b)}">${esc(b)}</button>`).join("")+`<button class="all" id="allBrands">Ver todas</button>`;
   $("#brandsSec").hidden=!!(cat||brand||price||query);
-  $("#mBody").innerHTML=`<button data-k="cat" data-v="" aria-pressed="${!cat&&!brand&&!price}">Todos los relojes<span>${PRODUCTS.length}</span></button>
-    <h4>Para</h4>${GENDERS.filter(g=>gAll[g]).map(g=>`<button data-k="cat" data-v="${esc(g)}" aria-pressed="${cat===g}">${esc(g)}<span>${gAll[g]}</span></button>`).join("")}
-    <h4>Precio</h4>${PRICES.map(r=>`<button data-k="price" data-v="${r[0]}" aria-pressed="${price===r[0]}">${r[1]}</button>`).join("")}
-    <h4>Marcas</h4>${topBrands.map(b=>`<button data-k="brand" data-v="${esc(b)}" aria-pressed="${brand===b}">${esc(b)}<span>${all[b]}</span></button>`).join("")}
-    <h4>Contacto</h4><a href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`;
+  const pc={};PRODUCTS.forEach(p=>{const r=PRICES.find(x=>p.price>x[2]-(x[2]?0:1)&&p.price<=x[3]);if(r)pc[r[0]]=(pc[r[0]]||0)+1});
+  $("#mBody").innerHTML=`<button class="mAll" data-k="cat" data-v="">Ver todos los relojes<span>${PRODUCTS.length}</span></button>
+    <h4>¿Para quién?</h4><div class="tiles">${GENDERS.filter(g=>gAll[g]).map(g=>`<button data-k="cat" data-v="${esc(g)}" aria-pressed="${cat===g}">${esc(g)}<span>${gAll[g]} relojes</span></button>`).join("")}</div>
+    <h4>Precio</h4><div class="tiles">${PRICES.map(r=>`<button data-k="price" data-v="${r[0]}" aria-pressed="${price===r[0]}">${r[1]}<span>${pc[r[0]]||0} relojes</span></button>`).join("")}</div>
+    <h4>Marcas</h4><div class="tiles three">${topBrands.map(b=>`<button data-k="brand" data-v="${esc(b)}" aria-pressed="${brand===b}">${esc(b)}<span>${all[b]}</span></button>`).join("")}</div>
+    <a class="mWa" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`;
   const prices={};PRODUCTS.filter(p=>match(p,"price")).forEach(p=>{const r=PRICES.find(x=>p.price>x[2]-(x[2]?0:1)&&p.price<=x[3]);if(r)prices[r[0]]=(prices[r[0]]||0)+1});
   $("#side").innerHTML=`<h3>Para</h3>${GENDERS.filter(g=>gens[g]||cat===g).map(g=>`<button data-k="cat" data-v="${esc(g)}" aria-pressed="${cat===g}">${esc(g)}<span>${gens[g]||0}</span></button>`).join("")}
     <h3>Precio</h3>${PRICES.map(r=>`<button data-k="price" data-v="${r[0]}" aria-pressed="${price===r[0]}">${r[1]}<span>${prices[r[0]]||0}</span></button>`).join("")}
