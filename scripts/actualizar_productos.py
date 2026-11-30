@@ -10,8 +10,8 @@ BASE = "https://currencolombiaemprende.mitiendanube.com"
 GANANCIA = 30000
 ENVIO = 11000
 # Réplicas de marcas de lujo: no se publican.
-EXCLUIR = ["calidad aaa", "aaa", "1:1", "replica", "réplica", "audifono", "audífono", "airpods", "power bank", "relojera", "rolex", "hublot", "cartier", "patek", "audemars", "omega", "tag heuer", "michael kors", "invicta", "tissot", "longines", "bvlgari", "chanel", "gucci", "versace", "armani", "diesel", "fossil", "tommy", "guess"]
-MARCAS = ["Mini Focus", "Mark Fairwhale", "Seiko", "Swatch", "Orient", "Reward", "Onola", "Caterpillar", "T5", "Curren", "Q&Q", "Casio", "Scottie", "Sanda", "Sinobi", "Naviforce", "Mingrui", "Joefox", "Aimeke", "Kosmo", "G-Force", "Emmguel", "Luxur", "Skmei", "Poedagar", "Benyar", "Megir", "Lige", "Smael"]
+EXCLUIR = ["calidad aaa", "aaa", "1:1", "replica", "réplica", "audifono", "audífono", "airpods", "power bank", "relojera", "maletín", "maletin", "consola", "camara digital", "cámara", "parlante", "rolex", "hublot", "cartier", "patek", "audemars", "omega", "tag heuer", "michael kors", "invicta", "tissot", "longines", "bvlgari", "chanel", "gucci", "versace", "armani", "diesel", "fossil", "tommy", "guess"]
+MARCAS = ["Nautica", "Náutica", "Kardoo", "Mini Focus", "Mark Fairwhale", "Seiko", "Swatch", "Orient", "Reward", "Onola", "Caterpillar", "T5", "Curren", "Q&Q", "Casio", "Scottie", "Sanda", "Sinobi", "Naviforce", "Mingrui", "Joefox", "Aimeke", "Kosmo", "G-Force", "Emmguel", "Luxur", "Skmei", "Poedagar", "Benyar", "Megir", "Lige", "Smael"]
 UA = {"User-Agent": "Mozilla/5.0 (compatible; TempoluxCatalog/1.0)"}
 
 
