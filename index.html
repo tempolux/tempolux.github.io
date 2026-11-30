@@ -8,9 +8,9 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="theme-color" content="#050506">
 <meta name="color-scheme" content="only light">
-<meta name="description" content="Tempo Lux: relojes Curren, Q&amp;Q, Casio y más. Envío incluido a toda Colombia y pago contraentrega.">
+<meta name="description" content="Tempo Lux: relojes Curren, Q&amp;Q, Casio y más. Envío gratis y pago contraentrega en Bogotá y Soacha; envíos nacionales con cotización.">
 <meta property="og:title" content="Tempo Lux · Relojes">
-<meta property="og:description" content="Relojes con envío incluido a toda Colombia y pago contraentrega. Pide por WhatsApp.">
+<meta property="og:description" content="Relojes con envío gratis en Bogotá y Soacha. Envíos a todo el país con cotización. Pide por WhatsApp.">
 <meta property="og:image" content="https://xppbcwd6kf-svg.github.io/catalogo-relojes/img/og.jpg">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
    IDEA: vitrina de marketplace: buscador arriba, categorías, rejilla densa de tarjetas blancas, ficha de producto completa.
    PICTURE: las fotos de los relojes son las protagonistas; el logo vive en la cabecera y en un banner compacto.
    COLOUR and TYPE: fondo gris claro de tienda, cabecera negra del logo, dorado para acciones, verde para envío; Barlow + Cinzel para la marca.
-   LAYOUT: cabecera fija con buscador, barra de categorías, banner bajo, filtros laterales en escritorio, 2 columnas en celular. */
+   LAYOUT: cabecera fija con buscador, menú de categorías, banner bajo, filtros laterales en escritorio, 2 columnas en celular. */
 :root{color-scheme:only light;--bg:#ededed;--card:#fff;--ink:#1a1a1a;--mute:#6b6b6b;--line:#e3e3e3;
 --blk:#050506;--acc:#d4a537;--accInk:#141006;--gold:linear-gradient(180deg,#f3d27a,#d4a537 55%,#b0821f);--ok:#00a650;--wa:#1faa59}
 :root[data-theme=dark]{color-scheme:light}
@@ -47,8 +47,6 @@ svg.i{width:20px;height:20px;flex:none}
 .badge{position:absolute;top:2px;right:0;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--acc);color:var(--accInk);font-size:12px;font-weight:700;display:grid;place-items:center}
 .badge[data-n="0"]{display:none}
 
-.ann{background:#1a1408;color:#f3d27a;font-size:13px;text-align:center;padding:6px 10px;line-height:1.3}
-.ann b{color:#fff;font-weight:600}
 .menuBtn{display:flex;align-items:center;gap:6px;height:40px;padding:0 8px;border:0;background:none;color:#eee;font-size:15px;font-weight:600}
 .menuBtn svg{width:24px;height:24px}
 /* menú */
@@ -230,7 +228,6 @@ footer b{color:#eee}
 </head>
 <body>
 
-<div class="ann"><b>Envío incluido a toda Colombia</b> · Pagas al recibir</div>
 <header class="hd">
   <div class="wrap">
     <div class="hdRow">
@@ -251,7 +248,7 @@ footer b{color:#eee}
 
 <main class="wrap">
   <section class="banner" aria-label="Tempo Lux">
-    <div class="tx"><h1>Relojes con estilo para cada ocasión</h1><p>Curren, Q&amp;Q, Casio, Naviforce y más. Precio con envío incluido.</p></div>
+    <div class="tx"><h1>Relojes con estilo para cada ocasión</h1><p>Curren, Q&amp;Q, Casio, Naviforce y más. Envío gratis en Bogotá y Soacha.</p></div>
     <img src="img/logo.webp" alt="Logo Tempo Lux" width="720" height="720">
   </section>
 
@@ -280,7 +277,7 @@ footer b{color:#eee}
 
 <footer><div class="wrap">
   <a class="brand" href="#"><img src="img/mark.webp" alt="" width="40" height="35">TEMPO <b>LUX</b></a>
-  <div><b>Envíos</b><br>Incluido en el precio · Pagas al recibir</div>
+  <div><b>Envíos</b><br>Gratis y contraentrega en Bogotá y Soacha<br>Resto del país: envío se cotiza aparte</div>
   <div><b>Pedidos por WhatsApp</b><br><span id="waTxt"></span></div>
 </div></footer>
 
@@ -312,7 +309,7 @@ footer b{color:#eee}
   </div>
   <div class="dFoot">
     <div class="tot"><span>Total</span><strong id="total">$0</strong></div>
-    <p class="ship">Envío incluido · Pagas al recibir</p>
+    <p class="ship" id="shipTx">Escribe tu ciudad para ver el envío</p>
     <p class="err" id="err"></p>
     <a class="send" id="send" href="#" aria-disabled="true">Enviar pedido por WhatsApp</a>
   </div>
@@ -407,7 +404,7 @@ function render(){
       <div class="cb">
         <div class="nm">${esc(p.name)}</div>
         <div class="pr">${cop(p.price)}</div>
-        <div class="sh">Envío incluido</div>
+        <div class="sh">Envío gratis Bogotá y Soacha</div>
         <div class="mt">${esc(p.brand)}${p.c>1?" · "+p.c+" colores":""}</div>
       </div>
     </a>`}).join(""):`<div class="empty">No encontramos relojes con esa búsqueda.<br>Prueba con otra palabra o quita filtros.</div>`;
@@ -438,7 +435,10 @@ function updateLink(){
   $("#err").textContent=n>0&&!ok?"Completa nombre, ciudad y dirección para enviar el pedido.":"";
   const lines=Object.keys(cart).map(k=>{const p=PRODUCTS.find(x=>x.id===pidOf(k));if(!p)return "";const col=colorOf(k);return `• ${cart[k]} x ${p.name}${col?" – color "+col:""} – ${cop(p.price*cart[k])}`}).filter(Boolean);
   const note=$("#fNote").value.trim();
-  const msg=`Hola ${STORE}, quiero hacer este pedido:\n\n${lines.join("\n")}\n\n*Total: ${cop(t)}* (envío incluido)\n\nNombre: ${name}\nCelular: ${$("#fTel").value.trim()}\nCiudad: ${city}\nDirección: ${addr}${note?"\nNotas: "+note:""}\n\nPago contraentrega.`;
+  const local=/bogot|soacha/i.test(city);
+  $("#shipTx").textContent=!city?"Envío gratis en Bogotá y Soacha · otras ciudades se cotizan":local?"Envío gratis · Pagas al recibir":"Envío a "+city+": se cotiza aparte por WhatsApp";
+  $("#shipTx").style.color=city&&!local?"#8a6414":"";
+  const msg=`Hola ${STORE}, quiero hacer este pedido:\n\n${lines.join("\n")}\n\n*Total: ${cop(t)}*${local?" (envío gratis)":" + envío por cotizar"}\n\nNombre: ${name}\nCelular: ${$("#fTel").value.trim()}\nCiudad: ${city}\nDirección: ${addr}${note?"\nNotas: "+note:""}\n\n${local?"Pago contraentrega.":"Quedo atento a la cotización del envío."}`;
   const a=$("#send");a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;a.setAttribute("aria-disabled",ok?"false":"true");
 }
 ["fName","fTel","fCity","fAddr","fNote"].forEach(id=>$("#"+id).addEventListener("input",updateLink));
@@ -480,8 +480,9 @@ function openProduct(id){
       <div class="crumb">${esc(p.brand)}${p.gender?" · "+esc(p.gender):""}</div>
       <h1>${esc(p.name)}</h1>
       <div class="bigPr">${cop(p.price)}</div>
-      <div class="perk">${ICON_OK}<div><b>Envío incluido</b> a toda Colombia</div></div>
-      <div class="perk">${ICON_CASH}<div>Pagas cuando lo recibes (contraentrega)</div></div>
+      <div class="perk">${ICON_OK}<div><b>Envío gratis</b> en Bogotá y Soacha</div></div>
+      <div class="perk">${ICON_CASH}<div>Pago contraentrega en Bogotá y Soacha</div></div>
+      <div class="perk" style="color:var(--mute)">${ICON_OK}<div>Otras ciudades: el envío se cotiza aparte por WhatsApp</div></div>
       <div id="pdColors"></div>
       <div class="qtyRow">Cantidad: <div class="qty"><button data-q="-1" aria-label="Menos">−</button><span id="qv">1</span><button data-q="1" aria-label="Más">+</button></div></div>
       <div class="acts">
