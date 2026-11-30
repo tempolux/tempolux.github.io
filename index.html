@@ -67,8 +67,9 @@ svg.i{width:20px;height:20px;flex:none}
 .mWa{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;margin-top:22px;border-radius:10px;background:var(--wa);color:#fff;font-weight:700;text-decoration:none}
 /* nuestras marcas */
 .secT{font-size:18px;font-weight:600;margin:4px 0 10px}
-.brands{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:16px}
-.brands button{height:52px;border:1px solid var(--line);border-radius:8px;background:#fff;font:700 15px/1.1 Barlow,sans-serif;color:#222;padding:0 6px}
+.brands{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.brands button{height:40px;border:1px solid var(--line);border-radius:999px;background:#fff;font:600 14px/1 Barlow,sans-serif;color:#222;padding:0 18px}
+.brands button:hover{border-color:var(--acc)}
 .brands button.all{background:var(--blk);color:var(--acc)}
 .fBtn{height:38px;padding:0 14px;border:1px solid #d6d6d6;background:#fff;border-radius:6px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
 /* banner compacto */
@@ -93,15 +94,15 @@ select{height:38px;border:1px solid #d6d6d6;background:#fff;border-radius:6px;pa
 .mobileOnly{display:none}
 .active{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .active button{border:1px solid #d6d6d6;background:#fff;border-radius:999px;padding:4px 10px;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .card{background:var(--card);border-radius:8px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:box-shadow .15s}
 .card:hover{box-shadow:0 6px 18px #0002}
 .ph{aspect-ratio:1;background:#fff;border-bottom:1px solid #f2f2f2;position:relative}
-.ph img{width:100%;height:100%;object-fit:contain;display:block}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph svg{width:100%;height:100%}
 .cb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}
 .nm{font-size:14px;line-height:1.3;color:#333;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
-.pr{font-size:22px;font-weight:600;white-space:nowrap;margin-top:2px}
+.pr{font-size:20px;font-weight:600;white-space:nowrap;margin-top:2px}
 .sh{font-size:13px;color:var(--ok);font-weight:600}
 .mt{font-size:12px;color:var(--mute)}
 .inCart{position:absolute;top:8px;left:8px;background:var(--blk);color:var(--acc);font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px}
@@ -191,6 +192,7 @@ footer b{color:#eee}
 .toast.on{transform:translate(-50%,0)}
 .toast button{border:0;background:none;color:var(--acc);font-weight:700}
 
+@media(max-width:1180px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:900px){
  .main{grid-template-columns:1fr}.side{display:none}.mobileOnly{display:block}
  .pdBox{grid-template-columns:1fr;padding:12px;gap:14px;margin:0 0 8px;border-radius:0}
@@ -201,7 +203,8 @@ footer b{color:#eee}
  .search{order:3;flex-basis:100%;height:40px}
  .brand{margin-right:auto}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- .brands{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .brands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .brands button{padding:0 6px;border-radius:8px;height:44px}
  .menuBtn .lbl{display:none}
  .wrap{padding:0 8px}
  .cb{padding:8px 10px 10px}
