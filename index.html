@@ -81,11 +81,23 @@ svg.i{width:20px;height:20px;flex:none}
 
 /* listado */
 .main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start;padding-bottom:30px}
-.side{background:var(--card);border-radius:8px;padding:14px;position:sticky;top:120px}
-.side h3{font-size:15px;margin:14px 0 6px}.side h3:first-child{margin-top:0}
-.side button{display:flex;justify-content:space-between;width:100%;border:0;background:none;text-align:left;padding:5px 0;font-size:14px;color:#333}
-.side button span{color:var(--mute)}
-.side button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.side{background:var(--card);border-radius:10px;padding:16px 14px;position:sticky;top:74px;max-height:calc(100vh - 90px);overflow-y:auto;box-shadow:0 1px 2px #0000000f;scrollbar-width:thin}
+.side .grp{padding:4px 0 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.side .grp:last-child{border:0;margin:0;padding-bottom:0}
+.side h3{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 8px}
+.side h3::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--acc)}
+.opt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:7px 6px;border-radius:6px;font-size:14px;color:#333}
+.opt:hover{background:#f6f3ea}
+.opt i{flex:none;width:16px;height:16px;border:1.5px solid #bdbdbd;border-radius:4px;display:grid;place-items:center}
+.opt[aria-pressed=true]{font-weight:600;color:var(--ink)}
+.opt[aria-pressed=true] i{background:var(--acc);border-color:var(--acc)}
+.opt[aria-pressed=true] i::after{content:"";width:8px;height:4px;border:2px solid #141006;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.opt b{margin-left:auto;font-weight:500;font-size:12px;color:var(--mute);background:#f2f2f2;border-radius:999px;padding:1px 8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid #d9d9d9;background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;color:#333}
+.pill:hover{border-color:var(--acc)}
+.pill[aria-pressed=true]{background:var(--blk);border-color:var(--blk);color:var(--acc);font-weight:600}
+.moreB{border:0;background:none;color:#8a6414;font-size:13px;font-weight:600;padding:6px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
 .bar .cnt{font-size:14px;color:var(--mute)}
 .bar .cnt b{color:var(--ink)}
@@ -323,7 +335,7 @@ const WATCH=`<svg viewBox="0 0 200 200" aria-hidden="true"><rect x="78" y="14" w
 const img=(u,alt,lazy=true)=>u?`<img src="${esc(u)}" alt="${esc(alt)}" ${lazy?'loading="lazy"':''} onerror="this.outerHTML=window.__w">`:WATCH;
 window.__w=WATCH;
 
-let PRODUCTS=[],loading=true,cat="",brand="",price="",query="",sort="rel",shown=PAGE,cart={};
+let sideAll=false;let PRODUCTS=[],loading=true,cat="",brand="",price="",query="",sort="rel",shown=PAGE,cart={};
 try{cart=JSON.parse(localStorage.getItem("cart-relojes")||"{}")||{}}catch(e){cart={}}
 const save=()=>{try{localStorage.setItem("cart-relojes",JSON.stringify(cart))}catch(e){}};
 const GENDERS=["Hombre","Dama","Pareja","Niños"];
@@ -352,9 +364,12 @@ function buildFilters(){
     <h4>Marcas</h4><div class="tiles three">${topBrands.map(b=>`<button data-k="brand" data-v="${esc(b)}" aria-pressed="${brand===b}">${esc(b)}<span>${all[b]}</span></button>`).join("")}</div>
     <a class="mWa" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>`;
   const prices={};PRODUCTS.filter(p=>match(p,"price")).forEach(p=>{const r=PRICES.find(x=>p.price>x[2]-(x[2]?0:1)&&p.price<=x[3]);if(r)prices[r[0]]=(prices[r[0]]||0)+1});
-  $("#side").innerHTML=`<h3>Para</h3>${GENDERS.filter(g=>gens[g]||cat===g).map(g=>`<button data-k="cat" data-v="${esc(g)}" aria-pressed="${cat===g}">${esc(g)}<span>${gens[g]||0}</span></button>`).join("")}
-    <h3>Precio</h3>${PRICES.map(r=>`<button data-k="price" data-v="${r[0]}" aria-pressed="${price===r[0]}">${r[1]}<span>${prices[r[0]]||0}</span></button>`).join("")}
-    <h3>Marca</h3>${Object.keys(brands).sort((a,b)=>brands[b]-brands[a]).map(b=>`<button data-k="brand" data-v="${esc(b)}" aria-pressed="${brand===b}">${esc(b)}<span>${brands[b]}</span></button>`).join("")}`;
+  const opt=(k,v,label,n,on)=>`<button class="opt" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"><i></i>${esc(label)}${n!=null?`<b>${n}</b>`:""}</button>`;
+  const bl=Object.keys(brands).sort((a,b)=>(a==="Otras marcas")-(b==="Otras marcas")||brands[b]-brands[a]);
+  const showB=sideAll||bl.length<=9?bl:bl.slice(0,8).concat(brand&&bl.indexOf(brand)>7?[brand]:[]);
+  $("#side").innerHTML=`<div class="grp"><h3>Para quién</h3>${GENDERS.filter(g=>gens[g]||cat===g).map(g=>opt("cat",g,g,gens[g]||0,cat===g)).join("")}</div>
+    <div class="grp"><h3>Precio</h3><div class="pills">${PRICES.map(r=>`<button class="pill" data-k="price" data-v="${r[0]}" aria-pressed="${price===r[0]}">${r[1]}</button>`).join("")}</div></div>
+    <div class="grp"><h3>Marca</h3>${showB.map(b=>opt("brand",b,b,brands[b]||0,brand===b)).join("")}${bl.length>9?`<button class="moreB" id="sideMore">${sideAll?"Ver menos":"Ver todas las marcas ("+bl.length+")"}</button>`:""}</div>`;
   const chips=[];if(query)chips.push(["q",`"${query}"`]);if(cat)chips.push(["cat",cat]);if(brand)chips.push(["brand",brand]);if(price)chips.push(["price",PRICES.find(x=>x[0]===price)[1]]);
   $("#active").innerHTML=chips.map(c=>`<button data-clear="${c[0]}">${esc(c[1])} ✕</button>`).join("")+(chips.length>1?`<button data-clear="all">Limpiar todo</button>`:"");
 }
@@ -367,6 +382,7 @@ function setFilter(k,v){
 }
 document.addEventListener("click",e=>{const b=e.target.closest("#side [data-k],#mBody [data-k],#brands [data-k]");if(b){if(b.closest("#mBody"))openMenu(false);setFilter(b.dataset.k,b.dataset.v);return}
   if(e.target.closest("#allBrands,#fBtn,#menuBtn"))openMenu(true)});
+$("#side").addEventListener("click",e=>{if(e.target.closest("#sideMore")){sideAll=!sideAll;buildFilters()}});
 $("#active").addEventListener("click",e=>{const b=e.target.closest("[data-clear]");if(!b)return;const k=b.dataset.clear;
   if(k==="q"||k==="all"){query="";$("#q").value=""}if(k==="cat"||k==="all")cat="";if(k==="brand"||k==="all")brand="";if(k==="price"||k==="all")price="";shown=PAGE;buildFilters();render()});
 
