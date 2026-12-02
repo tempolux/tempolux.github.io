@@ -1,6 +1,7 @@
 """Lee la tienda del proveedor y genera products.json para el catálogo Tempolux.
 
-Precio de venta = precio del proveedor + GANANCIA + ENVIO.
+Precio de venta = precio del proveedor + ganancia + ENVIO.
+Ganancia: GANANCIA_BAJA si el costo es menor a COSTO_BAJO; si no, GANANCIA.
 Solo se guarda el precio de venta (el costo no queda público).
 """
 import json, os, re, html, sys, time, urllib.request
@@ -8,6 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 BASE = "https://currencolombiaemprende.mitiendanube.com"
 GANANCIA = 30000
+GANANCIA_BAJA = 15000  # relojería barata
+COSTO_BAJO = 40000
 COSTO_MINIMO = 5000  # costos menores son errores de carga del proveedor
 ENVIO = 11000
 # Productos que no son relojes.
@@ -218,7 +221,7 @@ def parse(url):
         "name": name,
         "brand": brand_of(name),
         "gender": gender_of(name),
-        "price": int(round(price)) + GANANCIA + ENVIO,
+        "price": int(round(price)) + (GANANCIA_BAJA if price < COSTO_BAJO else GANANCIA) + ENVIO,
         "img": img,
         "stock": True,
         "_imgs": gallery(page) or ([img] if img else []),

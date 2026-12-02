@@ -7,7 +7,8 @@ on:
       - "scripts/**"
       - ".github/workflows/actualizar.yml"
   schedule:
-    - cron: "17 10 * * *"   # todos los días, 5:17 a. m. hora Colombia
+    - cron: "17 10 * * *"   # 5:17 a. m. hora Colombia
+    - cron: "43 21 * * *"   # 4:43 p. m. hora Colombia (respaldo)
   workflow_dispatch:
 
 permissions:
