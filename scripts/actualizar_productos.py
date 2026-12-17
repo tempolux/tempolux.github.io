@@ -13,8 +13,22 @@ GANANCIA_BAJA = 15000  # relojería barata
 COSTO_BAJO = 40000
 COSTO_MINIMO = 5000  # costos menores son errores de carga del proveedor
 ENVIO = 11000
-# Productos que no son relojes.
-NO_RELOJ = ["audifono", "audífono", "airpods", "power bank", "relojera", "maletín", "maletin", "consola", "camara digital", "cámara", "parlante"]
+# Categoría de cada producto (el primero que coincida). Sin coincidencia: Relojes,
+# porque la mayoría de relojes del proveedor se llaman solo por marca y referencia.
+CATEGORIAS = [
+    ("Relojeras y estuches", ["relojera", "estuche"]),
+    ("Combos y kits", ["combo", "kit"]),
+    ("Relojes", ["reloj", "relloj", "smartwatch", "smart watch"]),
+    ("Audífonos", ["audifono", "audífono", "airpods", "auricular", "earbuds", "diadema", "manos libres"]),
+    ("Parlantes", ["parlante", "bocina", "speaker"]),
+    ("Power bank y cargadores", ["power bank", "powerbank", "cargador"]),
+    ("Billeteras", ["billetera", "billetra", "monedero"]),
+    ("Maletines y bolsos", ["maletín", "maletin", "bolso", "morral", "mochila", "canguro"]),
+    ("Consolas", ["consola", "videojuego"]),
+    ("Cámaras", ["cámara", "camara"]),
+    ("Cuidado personal", ["cepillo", "secador", "plancha", "afeitar", "patillera"]),
+    ("Gafas", ["gafas"]),
+]
 # El proveedor declara que es una imitación: nunca se publica.
 IMITACION_DECLARADA = [r"calidad\s*aaa", r"(?<![a-z0-9])aaa(?![a-z0-9])", r"(?<![0-9])1\s*:\s*1(?![0-9])", r"r[eé]plica"]
 # Marcas de terceros: precio mínimo de costo (COP) compatible con una pieza auténtica.
@@ -26,9 +40,13 @@ MARCAS_TERCEROS = {
     "cartier": 5000000, "omega": 6000000, "bvlgari": 5000000, "chanel": 6000000,
     "tag heuer": 2500000, "longines": 1800000, "tissot": 600000, "gucci": 1000000,
     "versace": 700000, "armani": 300000,
+    # Electrónica y otros productos.
+    "apple": 400000, "airpods": 500000, "iphone": 1500000, "jbl": 150000,
+    "bose": 500000, "beats": 400000, "sony": 150000, "samsung": 150000,
+    "playstation": 1500000, "nintendo": 800000, "xbox": 1000000, "gopro": 800000,
 }
 # Lista combinada (la usa también scripts/auditar_catalogo.py).
-EXCLUIR = ["calidad aaa", "aaa", "1:1", "replica", "réplica", "audifono", "audífono", "airpods", "power bank", "relojera", "maletín", "maletin", "consola", "camara digital", "cámara", "parlante", "rolex", "hublot", "cartier", "patek", "audemars", "omega", "tag heuer", "tissot", "longines", "bvlgari", "chanel", "gucci", "versace", "armani"]
+EXCLUIR = ["calidad aaa", "aaa", "1:1", "replica", "réplica"] + list(MARCAS_TERCEROS)
 MARCAS = ["Fossil", "Tommy Hilfiger", "Michael Kors", "Invicta", "Diesel", "Guess", "Edifice", "Nautica", "Kardoo", "Mini Focus", "Mark Fairwhale", "Seiko", "Swatch", "Orient", "Reward", "Onola", "Caterpillar", "T5", "Curren", "Q&Q", "Casio", "Scottie", "Sanda", "Sinobi", "Naviforce", "Mingrui", "Joefox", "Aimeke", "Kosmo", "G-Force", "Emmguel", "Luxur", "Skmei", "Poedagar", "Benyar", "Megir", "Lige", "Smael"]
 UA = {"User-Agent": "Mozilla/5.0 (compatible; TempoluxCatalog/1.0)"}
 
@@ -104,6 +122,14 @@ def brand_of(name):
         if b.lower() in low or b.lower().replace("&", "") in low.replace("&", ""):
             return b
     return "Otras marcas"
+
+
+def tipo_of(name):
+    low = name.lower()
+    for tipo, palabras in CATEGORIAS:
+        if any(_word(w, low) or (len(w) > 6 and w in low) for w in palabras):
+            return tipo
+    return "Relojes"
 
 
 def gender_of(name):
@@ -211,8 +237,6 @@ def parse(url):
             vi = "https:" + vi
         colors.append({"c": c[:1].upper() + c[1:], "img": vi.replace("http://", "https://"), "ok": bool(v.get("available"))})
     slug = url.rstrip("/").rsplit("/", 1)[-1]
-    if any(x in name.lower() for x in NO_RELOJ):
-        return None
     ok, motivo = clasificar(name, price)
     if not ok and not (motivo == "requiere_verificacion" and slug in VERIFICADOS):
         return {"_excluido": {"id": slug, "name": name, "motivo": motivo, "costo": int(price)}}
@@ -221,6 +245,7 @@ def parse(url):
         "name": name,
         "brand": brand_of(name),
         "gender": gender_of(name),
+        "tipo": tipo_of(name),
         "price": int(round(price)) + (GANANCIA_BAJA if price < COSTO_BAJO else GANANCIA) + ENVIO,
         "img": img,
         "stock": True,
@@ -312,6 +337,10 @@ def main():
             uniq.append(r)
     rows = uniq
     print(f"{len(rows)} productos publicados (con stock, sin réplicas)")
+    tipos = {}
+    for r in rows:
+        tipos[r["tipo"]] = tipos.get(r["tipo"], 0) + 1
+    print("CATEGORIAS " + json.dumps(tipos, ensure_ascii=False))
     if len(rows) < 20:
         sys.exit("Muy pocos productos: no se sobrescribe el catálogo")
     os.makedirs("detalles", exist_ok=True)
