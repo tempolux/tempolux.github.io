@@ -126,6 +126,8 @@ def brand_of(name):
 
 def tipo_of(name):
     low = name.lower()
+    if re.match(r"\W*como\b", low):  # el proveedor escribe "Como" por "Combo"
+        return "Combos y kits"
     for tipo, palabras in CATEGORIAS:
         if any(_word(w, low) or (len(w) > 6 and w in low) for w in palabras):
             return tipo

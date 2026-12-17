@@ -64,6 +64,20 @@ svg.i{width:20px;height:20px;flex:none}
 .tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tiles.three button{min-height:50px;font-size:14px}
 .mWa{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;margin-top:22px;border-radius:10px;background:var(--wa);color:#fff;font-weight:700;text-decoration:none}
+/* categorías */
+.cats{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding:2px 2px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:0 0 auto;width:92px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 13px/1.2 Barlow,sans-serif;color:var(--ink);text-align:center;cursor:pointer;scroll-snap-align:start}
+.cats .ci{width:76px;height:76px;border-radius:50%;background:#fff;overflow:hidden;border:2px solid #fff;box-shadow:0 1px 3px #0000001a;display:grid;place-items:center;transition:border-color .15s,transform .15s}
+.cats .ci img,.cats .ci svg{width:100%;height:100%;object-fit:cover;display:block}
+.cats button:hover .ci{border-color:var(--acc);transform:translateY(-2px)}
+.cats small{font-weight:500;font-size:12px;color:var(--mute)}
+/* también te puede interesar */
+.recBox{max-width:1180px;margin:0 auto 30px}
+.recBox h2{font-size:20px;margin:0 0 10px;font-weight:600;padding:0 2px}
+.recs{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 40px)/5);gap:10px;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px;scroll-snap-type:x proximity}
+.recs .card{scroll-snap-align:start}
+@media(max-width:900px){.recBox{padding:0 12px}.recs{grid-auto-columns:42%}}
 /* nuestras marcas */
 .secT{font-size:18px;font-weight:600;margin:4px 0 10px}
 .brands{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -285,6 +299,8 @@ body.noFab .waFab{display:none}
     <img src="img/logo.webp" alt="Logo Tempo Lux" width="720" height="720">
   </section>
 
+  <section id="catSec" hidden><h2 class="secT">Compra por categoría</h2><div class="cats" id="cats"></div></section>
+
   <section id="newSec" hidden><h2 class="secT">Recién llegados</h2><div class="grid" id="newGrid"></div></section>
   <section id="brandsSec"><h2 class="secT">Nuestras marcas</h2><div class="brands" id="brands"></div></section>
 
@@ -399,6 +415,9 @@ function buildFilters(){
   const gAll={};PRODUCTS.forEach(p=>{if(p.gender)gAll[p.gender]=(gAll[p.gender]||0)+1});
   $("#brands").innerHTML=topBrands.filter(b=>b!=="Otras marcas").slice(0,8).map(b=>`<button data-k="brand" data-v="${esc(b)}">${esc(b)}</button>`).join("")+`<button class="all" id="allBrands">Ver todas</button>`;
   $("#brandsSec").hidden=!!(tipo||cat||brand||price||query||favOnly);
+  const cover=t=>{const p=PRODUCTS.find(x=>x.tipo===t&&x.img);return p?img(thumb(p.img),"",true):WATCH};
+  $("#cats").innerHTML=tl.map(t=>`<button data-k="tipo" data-v="${esc(t)}"><span class="ci">${cover(t)}</span>${esc(t)}<small>${tAll[t]}</small></button>`).join("");
+  $("#catSec").hidden=tl.length<2||!!(tipo||cat||brand||price||query||favOnly);
   const pc={};PRODUCTS.forEach(p=>{const r=PRICES.find(x=>p.price>x[2]-(x[2]?0:1)&&p.price<=x[3]);if(r)pc[r[0]]=(pc[r[0]]||0)+1});
   $("#mBody").innerHTML=`<button class="mAll" data-k="cat" data-v="">Ver todos los productos<span>${PRODUCTS.length}</span></button>
     ${tl.length>1?`<h4>Categorías</h4><div class="tiles">${tl.map(t=>`<button data-k="tipo" data-v="${esc(t)}" aria-pressed="${tipo===t}">${esc(t)}<span>${tAll[t]}</span></button>`).join("")}</div>`:""}
@@ -424,7 +443,7 @@ function setFilter(k,v){
   shown=PAGE;buildFilters();render();
   const t=$("#catalogo").getBoundingClientRect().top;if(t<0)window.scrollTo({top:window.scrollY+t-110,behavior:"smooth"});
 }
-document.addEventListener("click",e=>{const b=e.target.closest("#side [data-k],#mBody [data-k],#brands [data-k]");if(b){if(b.closest("#mBody"))openMenu(false);setFilter(b.dataset.k,b.dataset.v);return}
+document.addEventListener("click",e=>{const b=e.target.closest("#side [data-k],#mBody [data-k],#brands [data-k],#cats [data-k]");if(b){if(b.closest("#mBody"))openMenu(false);setFilter(b.dataset.k,b.dataset.v);return}
   if(e.target.closest("#allBrands,#fBtn,#menuBtn"))openMenu(true)});
 $("#side").addEventListener("click",e=>{if(e.target.closest("#sideMore")){sideAll=!sideAll;buildFilters()}});
 $("#active").addEventListener("click",e=>{const b=e.target.closest("[data-clear]");if(!b)return;const k=b.dataset.clear;
@@ -541,7 +560,7 @@ function openProduct(id){
    <div class="pdBox">
     <div class="gal" id="gal"></div>
     <div class="buy">
-      <div class="crumb">${esc(p.brand)}${p.gender?" · "+esc(p.gender):""}</div>
+      <div class="crumb">${esc(p.tipo)} · ${esc(p.brand)}${p.gender?" · "+esc(p.gender):""}</div>
       <h1>${esc(p.name)}</h1>
       <div class="bigPr">${cop(p.price)}</div>
       <div class="pdTools"><button class="tool" data-fav="${esc(id)}" aria-pressed="${favs.has(id)}">${HEART}Favorito</button><button class="tool" id="pdShare">${SHARE}Compartir</button></div>
@@ -560,6 +579,7 @@ function openProduct(id){
     </div>
    </div>
    <div class="descBox"><h2>Descripción</h2><div class="desc" id="pdDesc">Cargando…</div></div>
+   ${recsHtml(p)}
    <div class="stickyBuy"><span class="sp">${cop(p.price)}</span><button id="sbBuy">Comprar ahora</button></div>`;
   drawGallery();
   const key=()=>sel?id+"::"+sel:id;
@@ -596,6 +616,17 @@ function openProduct(id){
     }
     $("#pdDesc").textContent=d.desc?String(d.desc).replace(/([^\n])\s*(🎯|✅|✔️|✔|👉|⭐|🔹|🔸|•)/gu,"$1\n$2").replace(/\n{2,}/g,"\n"):"Escríbenos por WhatsApp para más detalles de este producto.";
   }).catch(()=>{$("#pdDesc").textContent="Escríbenos por WhatsApp para más detalles de este producto."});
+}
+/* también te puede interesar: parecidos de la misma categoría + complementos de otras */
+const COMPLEMENTOS={"Relojes":["Relojeras y estuches","Combos y kits","Billeteras","Audífonos"],"Relojeras y estuches":["Relojes"],"Combos y kits":["Relojes","Relojeras y estuches"],"Billeteras":["Relojes","Combos y kits"]};
+function recsHtml(p){
+  const otros=PRODUCTS.filter(x=>x.id!==p.id);
+  const cerca=(a,b)=>Math.abs(a.price-p.price)-Math.abs(b.price-p.price);
+  const mismos=otros.filter(x=>x.tipo===p.tipo&&(p.tipo!=="Relojes"||!p.gender||x.gender===p.gender||!x.gender)).sort((a,b)=>(b.brand===p.brand)-(a.brand===p.brand)||cerca(a,b)).slice(0,6);
+  const tipos=COMPLEMENTOS[p.tipo]||["Relojes","Relojeras y estuches","Audífonos"];
+  const extra=[];tipos.forEach(t=>{otros.filter(x=>x.tipo===t&&!mismos.includes(x)).sort(cerca).slice(0,2).forEach(x=>extra.push(x))});
+  const list=[];const a=[...mismos],b=[...extra];while((a.length||b.length)&&list.length<10){if(a.length)list.push(a.shift());if(b.length&&list.length<10)list.push(b.shift())}
+  return list.length?`<div class="recBox"><h2>También te puede interesar</h2><div class="recs">${list.map(card).join("")}</div></div>`:"";
 }
 function shareP(p){const url=plink(p.id),text=p.name+" – "+cop(p.price)+" en "+STORE;
   if(navigator.share){navigator.share({title:p.name,text,url}).catch(()=>{});return}
