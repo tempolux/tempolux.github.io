@@ -64,6 +64,31 @@ svg.i{width:20px;height:20px;flex:none}
 .tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tiles.three button{min-height:50px;font-size:14px}
 .mWa{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;margin-top:22px;border-radius:10px;background:var(--wa);color:#fff;font-weight:700;text-decoration:none}
+/* franja de confianza */
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.trust div{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.25;color:var(--mute)}
+.trust b{display:block;color:var(--ink);font-size:14px}
+.trust svg{flex:0 0 auto;width:26px;height:26px;color:var(--acc)}
+@media(max-width:900px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.trust div{padding:9px 10px}}
+/* regalos */
+.gift{background:radial-gradient(120% 160% at 100% 0,#3a1414,#140808 60%);border-radius:12px;padding:16px 14px 12px;margin:0 0 18px;color:#f2e9d8}
+.gift h2{margin:0 0 2px;font:700 clamp(18px,2.6vw,24px)/1.15 Cinzel,serif;color:#f3d27a}
+.gift p{margin:0 0 12px;font-size:14px;color:#d9cdb8}
+.gTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.gTabs::-webkit-scrollbar{display:none}
+.gTabs button{flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;border:1px solid #6b4a2a;background:transparent;color:#f2e9d8;font:600 14px/1 Barlow,sans-serif}
+.gTabs button[aria-pressed=true]{background:var(--gold);border-color:transparent;color:var(--accInk)}
+.gift .recs .card{color:var(--ink)}
+/* completa tu pedido (carrito) */
+.ups{margin:14px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.ups h3{margin:0 0 8px;font-size:15px}
+.upsL{display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.upsL div{border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;font-size:12px}
+.upsL .mi{aspect-ratio:1;background:#fff}
+.upsL .mi img,.upsL .mi svg{width:100%;height:100%;object-fit:cover;display:block}
+.upsL .nm2{padding:6px 8px 0;line-height:1.25;height:32px;overflow:hidden}
+.upsL b{padding:2px 8px;font-size:14px}
+.upsL button{margin:4px 8px 8px;height:30px;border:0;border-radius:6px;background:var(--blk);color:var(--acc);font:600 13px/1 Barlow,sans-serif}
 /* categorías */
 .cats{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding:2px 2px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
 .cats::-webkit-scrollbar{display:none}
@@ -299,6 +324,15 @@ body.noFab .waFab{display:none}
     <img src="img/logo.webp" alt="Logo Tempo Lux" width="720" height="720">
   </section>
 
+  <section class="trust" aria-label="Por qué comprar en Tempo Lux">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span><b>Envío gratis</b>Bogotá y Soacha</span></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span><b>Contraentrega</b>Pagas al recibir</span></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>1 a 2 días</b>Entrega de 2 a 8 p. m.</span></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg><span><b>Te atendemos</b>Pedidos por WhatsApp</span></div>
+  </section>
+
+  <section class="gift" id="giftSec" hidden><h2>Regalos de Navidad 🎁</h2><p>Ideas por presupuesto. Entrega en 1 a 2 días hábiles en Bogotá y Soacha.</p><div class="gTabs" id="gTabs"></div><div class="recs" id="gList"></div></section>
+
   <section id="catSec" hidden><h2 class="secT">Compra por categoría</h2><div class="cats" id="cats"></div></section>
 
   <section id="newSec" hidden><h2 class="secT">Recién llegados</h2><div class="grid" id="newGrid"></div></section>
@@ -417,6 +451,7 @@ function buildFilters(){
   $("#brandsSec").hidden=!!(tipo||cat||brand||price||query||favOnly);
   const cover=t=>{const p=PRODUCTS.find(x=>x.tipo===t&&x.img);return p?img(thumb(p.img),"",true):WATCH};
   $("#cats").innerHTML=tl.map(t=>`<button data-k="tipo" data-v="${esc(t)}"><span class="ci">${cover(t)}</span>${esc(t)}<small>${tAll[t]}</small></button>`).join("");
+  drawGift();
   $("#catSec").hidden=tl.length<2||!!(tipo||cat||brand||price||query||favOnly);
   const pc={};PRODUCTS.forEach(p=>{const r=PRICES.find(x=>p.price>x[2]-(x[2]?0:1)&&p.price<=x[3]);if(r)pc[r[0]]=(pc[r[0]]||0)+1});
   $("#mBody").innerHTML=`<button class="mAll" data-k="cat" data-v="">Ver todos los productos<span>${PRODUCTS.length}</span></button>
@@ -495,6 +530,14 @@ const pidOf=k=>k.split("::")[0],colorOf=k=>k.split("::")[1]||"";
 function inCart(id){let n=0;for(const k in cart)if(pidOf(k)===id)n+=cart[k];return n}
 function totals(){let t=0,n=0;for(const k in cart){const p=PRODUCTS.find(x=>x.id===pidOf(k));if(!p)continue;t+=p.price*cart[k];n+=cart[k]}return{t,n}}
 const cimg={};try{Object.assign(cimg,JSON.parse(localStorage.getItem("cart-img")||"{}"))}catch(e){}
+function upsHtml(keys){
+  const ids=new Set(keys.map(pidOf)),en=PRODUCTS.filter(p=>ids.has(p.id));
+  const tipos=new Set();en.forEach(p=>(COMPLEMENTOS[p.tipo]||["Relojeras y estuches","Billeteras"]).forEach(t=>tipos.add(t)));
+  const maxP=Math.max(...en.map(p=>p.price));
+  const list=PRODUCTS.filter(p=>!ids.has(p.id)&&tipos.has(p.tipo)&&p.c<=1&&p.price<=Math.max(maxP,120000)).sort((a,b)=>a.price-b.price);
+  const pick=[],usados={};for(const p of list){if(pick.length>=6)break;if((usados[p.tipo]||0)<2){usados[p.tipo]=(usados[p.tipo]||0)+1;pick.push(p)}}
+  return pick.length?`<div class="ups"><h3>Completa tu pedido</h3><div class="upsL">${pick.map(p=>`<div><a class="mi" href="#p-${esc(p.id)}">${img(thumb(p.img),p.name)}</a><span class="nm2">${esc(p.name)}</span><b>${cop(p.price)}</b><button data-up="${esc(p.id)}">+ Agregar</button></div>`).join("")}</div></div>`:"";
+}
 function renderCart(){
   const {t,n}=totals();
   for(const el of [$("#cartN"),$("#pdN")]){el.textContent=n;el.dataset.n=n}
@@ -504,11 +547,13 @@ function renderCart(){
     <div class="item"><div class="mini">${img(thumb(cimg[k]||p.img),p.name)}</div>
       <div><b>${esc(p.name)}</b><small>${col?"Color: "+esc(col)+" · ":""}${cop(p.price)}</small></div>
       <div class="qty"><button data-d="-1" data-k="${esc(k)}" aria-label="Quitar uno">−</button><span>${cart[k]}</span><button data-d="1" data-k="${esc(k)}" aria-label="Agregar uno">+</button></div>
-    </div>`}).join(""):`<div class="empty" style="padding:30px 0">Tu carrito está vacío.</div>`;
+    </div>`}).join("")+upsHtml(keys):`<div class="empty" style="padding:30px 0">Tu carrito está vacío.</div>`;
   $("#form").style.display=keys.length?"grid":"none";
   updateLink();
 }
-$("#items").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;const k=b.dataset.k;cart[k]=(cart[k]||0)+Number(b.dataset.d);if(cart[k]<=0)delete cart[k];save();renderCart();render()});
+$("#items").addEventListener("click",e=>{const u=e.target.closest("[data-up]");if(u){const p=PRODUCTS.find(x=>x.id===u.dataset.up);if(p){addToCart(p.id,1,"");toast("Agregado al carrito",false)}return}
+  if(e.target.closest(".mi"))openCart(false);
+  const b=e.target.closest("button[data-d]");if(!b)return;const k=b.dataset.k;cart[k]=(cart[k]||0)+Number(b.dataset.d);if(cart[k]<=0)delete cart[k];save();renderCart();render()});
 function updateLink(){
   const {t,n}=totals(),name=$("#fName").value.trim(),city=$("#fCity").value.trim(),addr=$("#fAddr").value.trim();
   const ok=n>0&&name&&city&&addr;
@@ -617,6 +662,21 @@ function openProduct(id){
     $("#pdDesc").textContent=d.desc?String(d.desc).replace(/([^\n])\s*(🎯|✅|✔️|✔|👉|⭐|🔹|🔸|•)/gu,"$1\n$2").replace(/\n{2,}/g,"\n"):"Escríbenos por WhatsApp para más detalles de este producto.";
   }).catch(()=>{$("#pdDesc").textContent="Escríbenos por WhatsApp para más detalles de este producto."});
 }
+/* regalos de Navidad: visible hasta el 31 de diciembre */
+const GIFT_TABS=[["a","Hasta $60.000",p=>p.price<=60000],["b","$60.000 a $100.000",p=>p.price>60000&&p.price<=100000],["c","$100.000 a $150.000",p=>p.price>100000&&p.price<=150000],["par","Para parejas",p=>p.gender==="Pareja"],["kit","Combos y kits",p=>p.tipo==="Combos y kits"]];
+let giftTab="a";
+function drawGift(){
+  const d=new Date(),on=d.getMonth()===11&&d.getDate()<=31;
+  const sec=$("#giftSec");sec.hidden=!on||!PRODUCTS.length||!!(tipo||cat||brand||price||query||favOnly);if(sec.hidden)return;
+  const tabs=GIFT_TABS.filter(t=>PRODUCTS.some(t[2]));if(!tabs.some(t=>t[0]===giftTab))giftTab=tabs[0]&&tabs[0][0];
+  $("#gTabs").innerHTML=tabs.map(t=>`<button data-g="${t[0]}" aria-pressed="${giftTab===t[0]}">${t[1]}</button>`).join("");
+  const f=(GIFT_TABS.find(t=>t[0]===giftTab)||tabs[0])[2];
+  const pool=PRODUCTS.filter(f).sort((a,b)=>(!!b.nuevo-!!a.nuevo)||(b.c-a.c));
+  const seen={},list=[];
+  for(let r=0;list.length<12&&r<4;r++)for(const p of pool){if(list.length>=12)break;const k=p.tipo+"|"+p.brand;if((seen[k]||0)===r&&!list.includes(p)){seen[k]=r+1;list.push(p)}}
+  $("#gList").innerHTML=list.map(card).join("");
+}
+$("#gTabs").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;giftTab=b.dataset.g;drawGift();$("#gList").scrollLeft=0});
 /* también te puede interesar: parecidos de la misma categoría + complementos de otras */
 const COMPLEMENTOS={"Relojes":["Relojeras y estuches","Combos y kits","Billeteras","Audífonos"],"Relojeras y estuches":["Relojes"],"Combos y kits":["Relojes","Relojeras y estuches"],"Billeteras":["Relojes","Combos y kits"]};
 function recsHtml(p){
