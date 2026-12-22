@@ -192,13 +192,19 @@ def description(page, pid):
     return "\n".join(lines).strip()[:1800]
 
 
+def omitido(url, motivo, name="", extra=None):
+    d = {"id": url.rstrip("/").rsplit("/", 1)[-1], "name": name, "motivo": motivo}
+    d.update(extra or {})
+    return {"_omitido": d}
+
+
 def parse(url):
     page = get(url)
     if not page:
-        return None
+        return omitido(url, "no_se_pudo_leer")
     m = re.search(r'<meta property="og:title" content="([^"]+)"', page)
     if not m:
-        return None
+        return omitido(url, "sin_titulo")
     name = re.sub(r"\s*\*+\s*$", "", html.unescape(html.unescape(m.group(1))).strip())
     m = re.search(r'<meta property="og:image:secure_url" content="([^"]+)"', page) or \
         re.search(r'<meta property="og:image" content="([^"]+)"', page)
@@ -209,16 +215,16 @@ def parse(url):
     # El primer data-variants de la página es el producto principal.
     m = re.search(r'data-variants="([^"]+)"', page)
     if not m:
-        return None
+        return omitido(url, "sin_variantes", name)
     pid = re.search(r'product_id&quot;:(\d+)', m.group(1))
     pid = pid.group(1) if pid else ""
     try:
         variants = json.loads(html.unescape(m.group(1)))
     except Exception:
-        return None
+        return omitido(url, "variantes_ilegibles", name)
     avail = [v for v in variants if v.get("available") and v.get("price_number")]
     if not avail:
-        return None  # sin stock
+        return omitido(url, "sin_stock", name)
     price = min(float(v["price_number"]) for v in avail)
     if price < COSTO_MINIMO:
         slug_ = url.rstrip("/").rsplit("/", 1)[-1]
@@ -227,7 +233,7 @@ def parse(url):
             price = float(CORREGIDOS[slug_])
         else:
             print(f"PRECIO_SOSPECHOSO {url} costo={price}")
-            return None  # precio mal cargado en el proveedor; no se publica a pérdida
+            return omitido(url, "precio_sospechoso", name, {"costo": price})  # precio mal cargado en el proveedor; no se publica a pérdida
     colors, seen_c = [], set()
     for v in variants:
         c = (v.get("option0") or "").strip()
@@ -323,6 +329,14 @@ def main():
     print(f"{len(urls)} productos en el sitemap")
     with ThreadPoolExecutor(max_workers=6) as ex:
         rows = [r for r in ex.map(parse, urls) if r]
+    omit = [r["_omitido"] for r in rows if "_omitido" in r]
+    rows = [r for r in rows if "_omitido" not in r]
+    for o in sorted(omit, key=lambda o: (o["motivo"], o["name"])):
+        print("OMITIDO " + json.dumps(o, ensure_ascii=False))
+    res_o = {}
+    for o in omit:
+        res_o[o["motivo"]] = res_o.get(o["motivo"], 0) + 1
+    print("OMITIDOS_RESUMEN " + json.dumps(res_o, ensure_ascii=False))
     excl = [r["_excluido"] for r in rows if "_excluido" in r]
     rows = [r for r in rows if "_excluido" not in r and r["stock"]]
     for e in sorted(excl, key=lambda e: (e["motivo"], e["name"])):
@@ -337,6 +351,8 @@ def main():
         if k not in seen:
             seen.add(k)
             uniq.append(r)
+        else:
+            print("DUPLICADO " + json.dumps({"id": r["id"], "name": r["name"], "price": r["price"]}, ensure_ascii=False))
     rows = uniq
     print(f"{len(rows)} productos publicados (con stock, sin réplicas)")
     tipos = {}
